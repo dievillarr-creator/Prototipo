@@ -1,0 +1,2621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIGRS – 5S Consultores</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<style>
+:root {
+  --navy:#0F2A4A;--navy-mid:#1A3E6E;--navy-light:#2A5A9A;
+  --gold:#E8A020;--gold-light:#F5C050;
+  --g100:#F4F5F7;--g200:#E8EAED;--g300:#C8CDD5;--g500:#7A8594;--g700:#3D4657;--g900:#1C2333;
+  --white:#fff;
+  --ok:#1A7A4A;--ok-bg:#E6F4ED;--warn:#C47B00;--warn-bg:#FFF5E0;
+  --err:#C0392B;--err-bg:#FDECEA;--info:#1A5CA8;--info-bg:#E8F0FB;
+  --sw:240px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--g100);color:var(--g900);font-size:14px}
+.hidden{display:none!important}
+/* LAYOUT */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:var(--sw);background:var(--navy);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100}
+.sb-logo{padding:18px 16px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px}
+.sb-badge{background:var(--gold);color:var(--navy);font-weight:900;font-size:18px;width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sb-txt{font-size:12px;line-height:1.3}.sb-txt strong{display:block;font-size:13px}
+.sb-nav{flex:1;padding:10px 0;overflow-y:auto}
+.nav-sec{padding:8px 16px 3px;font-size:10px;letter-spacing:.08em;color:rgba(255,255,255,.4);text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;color:rgba(255,255,255,.75);font-size:13px;border-left:3px solid transparent;transition:all .15s}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-item.active{background:rgba(232,160,32,.15);color:var(--gold-light);border-left-color:var(--gold)}
+.nav-item .ti{font-size:18px}
+.sb-user{padding:14px 16px;border-top:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;color:var(--navy);font-weight:700;font-size:12px;flex-shrink:0}
+.avatar.lg{width:48px;height:48px;font-size:17px}
+.avatar.sm{width:28px;height:28px;font-size:11px}
+.u-info{font-size:12px}.u-info strong{display:block;font-size:13px;color:#fff}.u-info span{color:rgba(255,255,255,.5)}
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:#fff;border-bottom:1px solid var(--g200);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-title{font-size:17px;font-weight:700;color:var(--navy)}
+.topbar-r{display:flex;align-items:center;gap:12px}
+.page{padding:24px}
+/* COMPONENTS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all .15s;line-height:1}
+.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy-mid)}
+.btn-gold{background:var(--gold);color:var(--navy)}.btn-gold:hover{background:var(--gold-light)}
+.btn-outline{background:transparent;border-color:var(--g300);color:var(--g700)}.btn-outline:hover{background:var(--g100)}
+.btn-danger{background:var(--err-bg);color:var(--err);border-color:var(--err)}
+.btn-success{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.card{background:#fff;border:1px solid var(--g200);border-radius:10px;padding:20px}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600}
+.b-ok{background:var(--ok-bg);color:var(--ok)}
+.b-warn{background:var(--warn-bg);color:var(--warn)}
+.b-err{background:var(--err-bg);color:var(--err)}
+.b-info{background:var(--info-bg);color:var(--info)}
+.b-gray{background:var(--g200);color:var(--g700)}
+.b-gold{background:#FFF3D6;color:#8B5E00}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:10px 12px;text-align:left;font-size:11px;font-weight:600;color:var(--g500);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--g200);background:var(--g100)}
+td{padding:11px 12px;border-bottom:1px solid var(--g200);color:var(--g700)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--g100)}
+.twrap{overflow-x:auto}
+.fg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.sbox{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--g300);border-radius:6px;padding:6px 12px;flex:1;min-width:180px}
+.sbox input{border:none;outline:none;font-size:13px;width:100%}
+.fi,.fs,.ft{width:100%;padding:8px 12px;border:1px solid var(--g300);border-radius:6px;font-size:13px;color:var(--g900);background:#fff}
+.fi:focus,.fs:focus,.ft:focus{outline:none;border-color:var(--navy-light)}
+.ft{resize:vertical;min-height:70px}
+.fl{display:block;font-size:12px;font-weight:600;color:var(--g700);margin-bottom:4px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgb{margin-bottom:12px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.mc{background:#fff;border:1px solid var(--g200);border-radius:10px;padding:16px 18px;position:relative;overflow:hidden;cursor:pointer;transition:background .15s}
+.mc:hover{background:var(--g100)}
+.mc.t-blue{border-top:3px solid var(--navy-light)}
+.mc.t-gold{border-top:3px solid var(--gold)}
+.mc.t-green{border-top:3px solid var(--ok)}
+.mc.t-red{border-top:3px solid var(--err)}
+.mc.t-warn{border-top:3px solid var(--warn)}
+.mc.t-gray{border-top:3px solid var(--g500)}
+.ml{font-size:11px;color:var(--g500);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.mv{font-size:28px;font-weight:700;color:var(--navy);margin:4px 0 2px}
+.ms{font-size:11px;color:var(--g500)}
+.mi{position:absolute;right:14px;top:14px;font-size:28px;opacity:.12;color:var(--navy)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.alert{padding:11px 15px;border-radius:8px;display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;font-size:13px}
+.a-warn{background:var(--warn-bg);color:var(--warn);border:1px solid #F5D59A}
+.a-err{background:var(--err-bg);color:var(--err);border:1px solid #F5B8B4}
+.a-ok{background:var(--ok-bg);color:var(--ok);border:1px solid #9FD8BE}
+.a-info{background:var(--info-bg);color:var(--info);border:1px solid #9FBFEA}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:560px;max-height:88vh;overflow-y:auto}
+.modal.modal-lg{max-width:720px}
+.upz{border:1.5px dashed var(--g300);border-radius:8px;padding:16px;text-align:center;cursor:pointer;background:var(--g100);transition:all .15s}
+.upz:hover{border-color:var(--navy-light);background:#fff}
+.upz.has-file{border-color:var(--ok);background:var(--ok-bg)}
+/* MENSAJERÍA */
+.msg-shell{display:grid;grid-template-columns:280px 1fr;height:calc(100vh - 56px - 48px);border:1px solid var(--g200);border-radius:10px;overflow:hidden;background:#fff}
+.msg-list{border-right:1px solid var(--g200);display:flex;flex-direction:column;overflow:hidden}
+.msg-list-h{padding:12px;border-bottom:1px solid var(--g200)}
+.msg-list-items{flex:1;overflow-y:auto}
+.msg-row{display:flex;gap:10px;padding:11px 12px;border-bottom:1px solid var(--g200);cursor:pointer;align-items:flex-start}
+.msg-row:hover{background:var(--g100)}
+.msg-row.active{background:var(--info-bg)}
+.msg-row-name{font-size:13px;font-weight:600;color:var(--g900)}
+.msg-row-prev{font-size:12px;color:var(--g500);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.msg-row-time{font-size:10px;color:var(--g500);white-space:nowrap}
+.msg-panel{display:flex;flex-direction:column;overflow:hidden}
+.msg-panel-h{padding:12px 16px;border-bottom:1px solid var(--g200);display:flex;align-items:center;gap:10px}
+.msg-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--g100)}
+.msg-bubble{max-width:62%;padding:9px 13px;border-radius:12px;font-size:13px;line-height:1.4}
+.msg-bubble.own{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:3px}
+.msg-bubble.other{align-self:flex-start;background:#fff;border:1px solid var(--g200);border-bottom-left-radius:3px}
+.msg-bubble .msg-author{font-size:10px;font-weight:700;opacity:.7;margin-bottom:2px;display:block}
+.msg-bubble .msg-time{font-size:10px;opacity:.6;margin-top:4px;text-align:right}
+.msg-bubble .msg-file{display:flex;align-items:center;gap:6px;margin-top:6px;padding:6px 9px;background:rgba(0,0,0,.06);border-radius:6px;font-size:11px}
+.msg-composer{padding:12px;border-top:1px solid var(--g200);display:flex;gap:8px;align-items:center;background:#fff}
+.msg-composer input[type=text]{flex:1;padding:9px 12px;border:1px solid var(--g300);border-radius:20px;font-size:13px}
+.msg-composer input[type=text]:focus{outline:none;border-color:var(--navy-light)}
+.msg-attach-chip{display:flex;align-items:center;gap:5px;background:var(--info-bg);color:var(--info);padding:4px 10px;border-radius:20px;font-size:11px}
+.mh{padding:16px 20px 14px;border-bottom:1px solid var(--g200);display:flex;align-items:center;justify-content:space-between}
+.mt2{font-size:15px;font-weight:700;color:var(--navy)}
+.mb2{padding:18px 20px}
+.mf{padding:12px 20px;border-top:1px solid var(--g200);display:flex;gap:10px;justify-content:flex-end}
+.tabs{display:flex;border-bottom:1px solid var(--g200);margin-bottom:18px}
+.tab{padding:9px 16px;cursor:pointer;font-size:13px;font-weight:500;color:var(--g500);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:var(--navy);border-bottom-color:var(--gold)}
+.ph{background:var(--navy);color:#fff;padding:9px 14px;border-radius:8px 8px 0 0;font-weight:600;font-size:13px}
+.ph.p2{background:var(--navy-mid)}
+.ph.p3{background:var(--info)}
+.pb{border:1px solid var(--g200);border-top:none;border-radius:0 0 8px 8px;margin-bottom:16px}
+.sr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--g200)}
+.sr:last-child{border-bottom:none}
+.sd{display:flex;align-items:center;gap:10px}
+.dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.dot.done{background:var(--ok-bg);color:var(--ok)}
+.dot.pend{background:var(--g200);color:var(--g500)}
+.ci{background:#fff;border:1px solid var(--g200);border-radius:8px;padding:12px 16px;margin-bottom:10px;display:flex;gap:14px}
+.cd{text-align:center;min-width:44px}
+.cday{font-size:22px;font-weight:700;color:var(--navy);line-height:1}
+.cmon{font-size:10px;color:var(--g500);text-transform:uppercase}
+.di{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid var(--g200);border-radius:7px;margin-bottom:8px;background:#fff}
+.dl{display:flex;align-items:center;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;background:var(--info-bg);color:var(--info);border-radius:99px;font-size:11px;font-weight:500}
+.toggle{position:relative;width:40px;height:22px}
+.toggle input{opacity:0;width:0;height:0}
+.tslider{position:absolute;inset:0;background:var(--g300);border-radius:22px;cursor:pointer;transition:.2s}
+.tslider::before{content:'';position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked+.tslider{background:var(--ok)}
+.toggle input:checked+.tslider::before{transform:translateX(18px)}
+.pb2{background:var(--g100);border-radius:8px;padding:12px;margin-bottom:10px}
+.er{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.er:last-child{margin-bottom:0}
+.pbar{height:8px;background:var(--g200);border-radius:99px;overflow:hidden;margin-bottom:10px}
+.pfill{height:100%;border-radius:99px;background:var(--navy-light)}
+.pfill.g{background:var(--ok)}
+.cr{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--g200)}
+.muted{color:var(--g500);font-size:12px}
+.notif{background:var(--err);color:#fff;font-size:10px;font-weight:700;padding:1px 5px;border-radius:99px;min-width:18px;text-align:center}
+.empty{text-align:center;padding:40px 20px;color:var(--g500)}
+.empty .ti{font-size:36px;display:block;margin-bottom:8px}
+/* LOGIN */
+.login-page{min-height:100vh;background:linear-gradient(135deg,var(--navy) 0%,var(--navy-mid) 60%,#0D1F36 100%);display:flex;align-items:center;justify-content:center}
+.login-card{background:#fff;border-radius:14px;padding:38px;width:100%;max-width:400px;margin:16px}
+.login-logo{text-align:center;margin-bottom:26px}
+.logo-big{width:58px;height:58px;background:var(--gold);border-radius:13px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:25px;color:var(--navy);margin-bottom:10px}
+.section-title{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:12px}
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:90px}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bf{width:100%;border-radius:4px 4px 0 0}
+.bl{font-size:9px;color:var(--g500);text-align:center}
+.bv{font-size:11px;font-weight:600;color:var(--navy)}
+
+/* ===== MOBILE RESPONSIVE ===== */
+/* Overlay del sidebar en mobile */
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99}
+/* Botón hamburguesa en topbar */
+.btn-hamburger{display:none;background:none;border:none;cursor:pointer;padding:6px;border-radius:6px;color:var(--g700)}
+.btn-hamburger:hover{background:var(--g100)}
+.btn-hamburger .ti{font-size:22px}
+
+@media (max-width:768px){
+  /* Mostrar hamburguesa, ocultar badge de rol en topbar para liberar espacio */
+  .btn-hamburger{display:flex;align-items:center;justify-content:center}
+  .topbar-badge-rol{display:none}
+
+  /* Sidebar: oculto por defecto, se desliza desde la izquierda */
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease;z-index:100}
+  .sidebar.open{transform:translateX(0)}
+  .sb-overlay.visible{display:block}
+
+  /* Main ocupa todo el ancho (sin margin-left del sidebar) */
+  .main{margin-left:0}
+
+  /* Topbar más compacta */
+  .topbar{padding:0 12px;height:50px}
+  .topbar-title{font-size:15px}
+
+  /* Página: menos padding */
+  .page{padding:14px 12px}
+
+  /* Métricas: 2 columnas en tablet, 1 en muy pequeño */
+  .metrics{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .mc .mi{display:none} /* ocultar ícono decorativo para ganar espacio */
+  .mv{font-size:22px}
+
+  /* Grids: colapsar a 1 columna */
+  .grid2,.grid3,.fg2{grid-template-columns:1fr}
+
+  /* Tablas: scroll horizontal y texto más compacto */
+  th,td{padding:8px 10px;font-size:12px}
+  .twrap{-webkit-overflow-scrolling:touch}
+
+  /* Formularios: más padding touch-friendly */
+  .fi,.fs,.ft{padding:10px 12px;font-size:14px}
+  .btn{padding:9px 14px;font-size:13px}
+  .btn-sm{padding:7px 11px;font-size:12px}
+
+  /* Modales: ocupar casi toda la pantalla */
+  .modal-ov{padding:8px;align-items:flex-end}
+  .modal,.modal.modal-lg{max-width:100%;border-radius:14px 14px 0 0;max-height:92vh}
+  .mb2{padding:14px 16px}
+  .mf{padding:12px 16px;flex-direction:column}
+  .mf .btn{width:100%;justify-content:center}
+
+  /* Mensajería: mostrar solo la lista O el chat (no ambas) */
+  .msg-shell{grid-template-columns:1fr;height:auto}
+  .msg-list{height:auto;max-height:320px}
+  .msg-panel-h,.msg-body,.msg-composer{/* hereda */}
+  .msg-body{min-height:220px;max-height:40vh}
+  .msg-bubble{max-width:88%}
+
+  /* Cards: menos padding */
+  .card{padding:14px}
+
+  /* Alertas más compactas */
+  .alert{font-size:12px;padding:9px 12px}
+
+  /* Login: sin margen lateral */
+  .login-card{padding:28px 20px;border-radius:14px}
+
+  /* Sección de matching (2 cols → 1 col) */
+  .grid2[style*="align-items"]{grid-template-columns:1fr}
+
+  /* Etapas en mobile: 2 col → 1 col */
+  [style*="repeat(3,1fr)"]{grid-template-columns:1fr 1fr!important}
+  [style*="repeat(4,1fr)"]{grid-template-columns:1fr 1fr!important}
+
+  /* Ocultar columnas menos críticas de tablas en mobile (RUT, Correo, etc.) */
+  .hide-mobile{display:none!important}
+}
+@media (max-width:480px){
+  .metrics{grid-template-columns:1fr}
+  [style*="repeat(3,1fr)"]{grid-template-columns:1fr!important}
+  [style*="repeat(4,1fr)"]{grid-template-columns:1fr!important}
+  .msg-list{max-height:260px}
+}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ===== DATOS =====
+const ROLES=[
+  {id:'gerente',label:'Gerente de R&S',user:'Andrea Saavedra'},
+  {id:'consultor',label:'Consultor de R&S',user:'Roberto Fuentes'},
+  {id:'coordinadora',label:'Coordinadora de Operaciones',user:'Claudia Vega'},
+  {id:'psicologo',label:'Psicólogo Organizacional',user:'Dr. Jorge Mena'},
+  {id:'supervisor',label:'Supervisor Administrativo',user:'María González'},
+  {id:'analista',label:'Analista de Control de Gestión',user:'Pablo Rojas'},
+  {id:'cliente',label:'Cliente',user:'Carlos Müller (Codelco)'},
+];
+// ===== MATRIZ DE PERMISOS POR ROL =====
+// Cada rol declara los módulos visibles en su sidebar (en orden) y un modo opcional:
+//   'full'      -> acceso normal a todas las acciones del módulo
+//   'limitado'  -> el módulo se renderiza en una variante reducida (ver buildXxx)
+const PERMISOS={
+  gerente:{
+    modulos:['dashboard','etapas','clientes','vacantes','candidatos','agenda','evaluaciones','mensajeria','reportes','carpeta','configuracion'],
+  },
+  consultor:{
+    modulos:['dashboard','etapas','vacantes','candidatos','agenda','mensajeria'],
+  },
+  coordinadora:{
+    modulos:['dashboard','etapas','candidatos','agenda','mensajeria','carpeta'],
+  },
+  psicologo:{
+    modulos:['dashboard','candidatos','evaluaciones','mensajeria'],
+    candidatosScope:'psico',
+    agendaScope:'propia',
+  },
+  supervisor:{
+    modulos:['dashboard','etapas','vacantes','candidatos','evaluaciones','configuracion'],
+    configScope:'usuarios',
+  },
+  analista:{
+    modulos:['dashboard','etapas','reportes'],
+  },
+  cliente:{
+    modulos:['dashboard','candidatos','mensajeria','reportes'],
+    candidatosScope:'cliente',
+    reportesScope:'limitado',
+    dashboardScope:'cliente',
+  },
+};
+function permisosActuales(){return PERMISOS[SESSION?.id]||{modulos:['dashboard']};}
+function puedeVer(modId){return permisosActuales().modulos.includes(modId);}
+// Si la vista actual no está permitida para el rol (ej. cambiaron de rol), redirige a la primera disponible.
+function vistaPermitidaOFallback(v){
+  const p=permisosActuales();
+  return p.modulos.includes(v)?v:p.modulos[0];
+}
+const CLIENTES=[
+  {id:1,nombre:'Minera Collahuasi',contacto:'Juan Peña',email:'jpeña@collahuasi.cl',activos:3,vacantes:8,estado:'Activo'},
+  {id:2,nombre:'Antofagasta Minerals',contacto:'Gabriela Torres',email:'gtorres@aam.cl',activos:2,vacantes:5,estado:'Activo'},
+  {id:3,nombre:'Codelco',contacto:'Carlos Müller',email:'cmuller@codelco.cl',activos:4,vacantes:12,estado:'Activo'},
+  {id:4,nombre:'BHP',contacto:'Sandra López',email:'slopez@bhp.com',activos:1,vacantes:3,estado:'Activo'},
+  {id:5,nombre:'SQM',contacto:'Martín Ríos',email:'mrios@sqm.cl',activos:2,vacantes:6,estado:'Activo'},
+];
+let VACANTES=[
+  {id:1,cargo:'Ingeniero de Mantenimiento',clienteId:1,cliente:'Minera Collahuasi',tipo:'Abierto',consultor:'Roberto Fuentes',fechaInicio:'2025-01-08',etapa:'Evaluación',estado:'En evaluación',faena:'Tarapacá',turno:'4x3'},
+  {id:2,cargo:'Supervisor de Operaciones Mina',clienteId:3,cliente:'Codelco',tipo:'Mixto',consultor:'Roberto Fuentes',fechaInicio:'2025-01-03',etapa:'Lista larga',estado:'Lista larga enviada',faena:'El Teniente',turno:'7x7'},
+  {id:3,cargo:'Analista de Control de Gestión',clienteId:2,cliente:'Antofagasta Minerals',tipo:'Referido',consultor:'Laura Núñez',fechaInicio:'2024-12-15',etapa:'Cierre',estado:'Contratado',faena:'Los Pelambres',turno:'5x2'},
+  {id:4,cargo:'Jefe de Turno',clienteId:4,cliente:'BHP',tipo:'Abierto',consultor:'Roberto Fuentes',fechaInicio:'2025-01-10',etapa:'Búsqueda',estado:'En búsqueda',faena:'Escondida',turno:'7x7'},
+  {id:5,cargo:'Técnico Mecánico',clienteId:5,cliente:'SQM',tipo:'Abierto',consultor:'Laura Núñez',fechaInicio:'2024-12-28',etapa:'Búsqueda',estado:'Atrasado',faena:'Salar Atacama',turno:'4x3'},
+  {id:6,cargo:'Psicólogo Laboral Proyecto Minero',clienteId:3,cliente:'Codelco',tipo:'Referido',consultor:'Roberto Fuentes',fechaInicio:'2025-01-12',etapa:'Búsqueda',estado:'En búsqueda',faena:'Chuquicamata',turno:'5x2'},
+];
+let CANDIDATOS=[
+  {id:1,nombre:'Camila Rojas',rut:'15.234.567-8',correo:'c.rojas@email.com',tel:'+56 9 8234 5678',cargo:'Ingeniero de Mantenimiento',vid:1,cliente:'Minera Collahuasi',estado:'Evaluación psicolaboral',exp:'8 años',certs:'PMP, OSHAS 18001',disp:'Inmediata',faena:'Tarapacá',ep:'Pendiente',epc:'Apto',ed:'Pendiente',res:'Pendiente',docs:3},
+  {id:2,nombre:'Felipe González',rut:'16.890.123-4',correo:'f.gonzalez@email.com',tel:'+56 9 7123 4567',cargo:'Supervisor de Operaciones Mina',vid:2,cliente:'Codelco',estado:'Aprobado por cliente',exp:'12 años',certs:'ISTAS 21, Liderazgo',disp:'15 días',faena:'El Teniente',ep:'Pendiente',epc:'Pendiente',ed:'Pendiente',res:'Pendiente',docs:1},
+  {id:3,nombre:'Valentina Morales',rut:'17.456.789-0',correo:'v.morales@email.com',tel:'+56 9 6345 6789',cargo:'Ingeniero de Mantenimiento',vid:1,cliente:'Minera Collahuasi',estado:'Contratado',exp:'6 años',certs:'Six Sigma Green Belt',disp:'Contratada',faena:'Tarapacá',ep:'Apto',epc:'Apto',ed:'Aprobada',res:'Apto',docs:9},
+  {id:4,nombre:'Diego Herrera',rut:'14.678.901-2',correo:'d.herrera@email.com',tel:'+56 9 5456 7890',cargo:'Supervisor de Operaciones Mina',vid:2,cliente:'Codelco',estado:'Lista larga',exp:'10 años',certs:'DS 132, Gestión Mina',disp:'30 días',faena:'El Teniente',ep:'Pendiente',epc:'Pendiente',ed:'Pendiente',res:'Pendiente',docs:2},
+  {id:5,nombre:'Francisca Pérez',rut:'18.123.456-7',correo:'f.perez@email.com',tel:'+56 9 4567 8901',cargo:'Analista de Control de Gestión',vid:3,cliente:'Antofagasta Minerals',estado:'No apto',exp:'3 años',certs:'Excel Avanzado',disp:'Inmediata',faena:'Los Pelambres',ep:'No Apto',epc:'Pendiente',ed:'Pendiente',res:'No Apto',docs:1},
+  {id:6,nombre:'Matías Soto',rut:'15.890.234-5',correo:'m.soto@email.com',tel:'+56 9 3678 9012',cargo:'Jefe de Turno',vid:4,cliente:'BHP',estado:'Entrevista de panel',exp:'9 años',certs:'Bombero Minero, IRST',disp:'7 días',faena:'Escondida',ep:'Pendiente',epc:'Pendiente',ed:'Pendiente',res:'Pendiente',docs:2},
+  {id:7,nombre:'Javiera Muñoz',rut:'16.234.567-K',correo:'j.munoz@email.com',tel:'+56 9 2789 0123',cargo:'Psicólogo Laboral Proyecto Minero',vid:6,cliente:'Codelco',estado:'Evaluación psicolaboral',exp:'5 años',certs:'Licenciada Psicología',disp:'Inmediata',faena:'Chuquicamata',ep:'Apto',epc:'Pendiente',ed:'Pendiente',res:'Pendiente',docs:3},
+  {id:8,nombre:'Nicolás Araya',rut:'17.567.890-3',correo:'n.araya@email.com',tel:'+56 9 1890 1234',cargo:'Técnico Mecánico',vid:5,cliente:'SQM',estado:'Oferta emitida',exp:'7 años',certs:'Técnico OTEC, Hidráulica',disp:'Disponible',faena:'Salar Atacama',ep:'Apto',epc:'Apto',ed:'Aprobada',res:'Apto',docs:7},
+  // Candidatos adicionales para alimentar el matching automático (mejora 6): histórico no contratado
+  // y descartado por cierre de vacante (no por incumplimiento técnico), tal como pide la especificación.
+  {id:9,nombre:'Rodrigo Salinas',rut:'14.222.333-4',correo:'r.salinas@email.com',tel:'+56 9 2222 3333',cargo:'Ingeniero de Mantenimiento',vid:0,cliente:'',estado:'Histórico no contratado',exp:'6 años',certs:'OSHAS 18001, Mantenimiento Predictivo',disp:'Inmediata',faena:'Tarapacá',ep:'Apto',epc:'Apto',ed:'Aprobada',res:'Apto',docs:6},
+  {id:10,nombre:'Carolina Espinoza',rut:'16.555.666-7',correo:'c.espinoza@email.com',tel:'+56 9 5555 6666',cargo:'Supervisor de Operaciones Mina',vid:0,cliente:'',estado:'Descartado por cierre de vacante',exp:'9 años',certs:'DS 132, Liderazgo',disp:'15 días',faena:'El Teniente',ep:'Apto',epc:'Apto',ed:'Aprobada',res:'Apto',docs:8},
+];
+// Marca semántica explícita de motivo de descarte (no inferible solo del campo `estado` de forma segura):
+// 'incumplimiento' -> no apto técnico/psicolaboral/médico (no se vuelve a sugerir)
+// 'cierre_vacante'  -> el proceso se cerró antes de definirse al candidato (sí se vuelve a sugerir)
+const MOTIVO_DESCARTE={5:'incumplimiento',10:'cierre_vacante'};
+
+let ENTREVISTAS=[
+  {id:1,tipo:'Panel',candidato:'Matías Soto',cargo:'Jefe de Turno',cliente:'BHP',fecha:'2025-01-22',hora:'10:00',resp:'Dr. Jorge Mena',estado:'Programada'},
+  {id:2,tipo:'Cierre',candidato:'Nicolás Araya',cargo:'Técnico Mecánico',cliente:'SQM',fecha:'2025-01-18',hora:'15:30',resp:'Roberto Fuentes',estado:'Realizada'},
+  {id:3,tipo:'Panel',candidato:'Javiera Muñoz',cargo:'Psicólogo Laboral',cliente:'Codelco',fecha:'2025-01-24',hora:'09:00',resp:'Dr. Jorge Mena',estado:'Programada'},
+  {id:4,tipo:'Panel',candidato:'Camila Rojas',cargo:'Ing. Mantenimiento',cliente:'Collahuasi',fecha:'2025-01-15',hora:'11:00',resp:'Dr. Jorge Mena',estado:'Realizada'},
+  {id:5,tipo:'Cierre',candidato:'Felipe González',cargo:'Supervisor Mina',cliente:'Codelco',fecha:'2025-01-28',hora:'14:00',resp:'Roberto Fuentes',estado:'Programada'},
+];
+const HISTORIAL=[
+  {id:1,user:'Roberto Fuentes',accion:'Cargó candidato Camila Rojas a vacante Ingeniero Mantenimiento',fecha:'2025-01-15 09:32'},
+  {id:2,user:'Dr. Jorge Mena',accion:'Registró evaluación psicolaboral de Camila Rojas: Apto',fecha:'2025-01-16 14:10'},
+  {id:3,user:'Claudia Vega',accion:'Agendó entrevista de panel para Matías Soto',fecha:'2025-01-17 10:45'},
+  {id:4,user:'Andrea Saavedra',accion:'Creó nueva vacante: Jefe de Turno – BHP',fecha:'2025-01-10 08:20'},
+  {id:5,user:'María González',accion:'Validó documentación de ingreso: Valentina Morales',fecha:'2025-01-18 16:30'},
+  {id:6,user:'Roberto Fuentes',accion:'Envió carta de agradecimiento a Francisca Pérez',fecha:'2025-01-16 11:00'},
+];
+
+// ===== MENSAJERÍA INTERNA (mejora 5) =====
+// tipo: 'individual' | 'proceso' | 'candidato'
+// participantes: nombres de USUARIOS.nombre que pueden ver y escribir en la conversación
+// refId: id de VACANTES o CANDIDATOS cuando tipo no es 'individual' (para mostrar contexto y para
+//        poder filtrar "conversaciones por proceso/candidato" desde la ficha correspondiente)
+let CONVERSACIONES=[
+  {id:1,tipo:'individual',titulo:null,participantes:['Andrea Saavedra','Roberto Fuentes'],refId:null,
+    mensajes:[
+      {id:1,de:'Andrea Saavedra',texto:'Roberto, ¿cómo va el avance de Collahuasi?',fecha:'2025-01-17 09:10',archivo:null,leidoPor:['Andrea Saavedra','Roberto Fuentes']},
+      {id:2,de:'Roberto Fuentes',texto:'Bien, Camila Rojas ya está en evaluación psicolaboral. Debería tener resultado esta semana.',fecha:'2025-01-17 09:25',archivo:null,leidoPor:['Andrea Saavedra','Roberto Fuentes']},
+      {id:3,de:'Andrea Saavedra',texto:'Perfecto, mantenme al tanto.',fecha:'2025-01-17 09:26',archivo:null,leidoPor:['Roberto Fuentes']},
+    ]},
+  {id:2,tipo:'individual',titulo:null,participantes:['Roberto Fuentes','Dr. Jorge Mena'],refId:null,
+    mensajes:[
+      {id:1,de:'Roberto Fuentes',texto:'Jorge, ¿alcanzas a tener el informe de Javiera Muñoz para el viernes?',fecha:'2025-01-18 11:00',archivo:null,leidoPor:['Roberto Fuentes','Dr. Jorge Mena']},
+      {id:2,de:'Dr. Jorge Mena',texto:'Sí, la entrevista de panel es el 24, lo tengo listo el mismo día.',fecha:'2025-01-18 11:40',archivo:null,leidoPor:['Roberto Fuentes']},
+    ]},
+  {id:3,tipo:'proceso',titulo:'Ingeniero de Mantenimiento — Minera Collahuasi',participantes:['Andrea Saavedra','Roberto Fuentes','Dr. Jorge Mena','Claudia Vega'],refId:1,
+    mensajes:[
+      {id:1,de:'Claudia Vega',texto:'Agendé el panel de Camila Rojas para el 15 de enero a las 11:00.',fecha:'2025-01-14 16:20',archivo:null,leidoPor:['Claudia Vega','Andrea Saavedra','Roberto Fuentes','Dr. Jorge Mena']},
+      {id:2,de:'Dr. Jorge Mena',texto:'Confirmado, asisto al panel.',fecha:'2025-01-14 16:35',archivo:null,leidoPor:['Claudia Vega','Andrea Saavedra','Roberto Fuentes','Dr. Jorge Mena']},
+      {id:3,de:'Roberto Fuentes',texto:'Adjunto el informe de validación documental preliminar.',fecha:'2025-01-19 10:05',archivo:'Validacion_Camila_Rojas.pdf',leidoPor:['Roberto Fuentes']},
+    ]},
+  {id:4,tipo:'proceso',titulo:'Supervisor de Operaciones Mina — Codelco',participantes:['Andrea Saavedra','Roberto Fuentes','Claudia Vega','Carlos Müller (Codelco)'],refId:2,
+    mensajes:[
+      {id:1,de:'Carlos Müller (Codelco)',texto:'Quedamos atentos a la lista larga, gracias.',fecha:'2025-01-13 08:00',archivo:null,leidoPor:['Carlos Müller (Codelco)','Andrea Saavedra']},
+      {id:2,de:'Roberto Fuentes',texto:'Lista larga enviada, incluye a Felipe González y Diego Herrera.',fecha:'2025-01-13 09:15',archivo:'Lista_larga_Supervisor_Mina.pdf',leidoPor:['Roberto Fuentes']},
+    ]},
+  {id:5,tipo:'candidato',titulo:'Camila Rojas',participantes:['Roberto Fuentes','Dr. Jorge Mena','Claudia Vega'],refId:1,
+    mensajes:[
+      {id:1,de:'Dr. Jorge Mena',texto:'Evaluación psicolaboral en curso, resultado preliminar positivo.',fecha:'2025-01-16 14:05',archivo:null,leidoPor:['Dr. Jorge Mena','Roberto Fuentes']},
+    ]},
+  {id:6,tipo:'candidato',titulo:'Matías Soto',participantes:['Roberto Fuentes','Dr. Jorge Mena','Claudia Vega'],refId:6,
+    mensajes:[
+      {id:1,de:'Claudia Vega',texto:'Panel agendado para el 22 a las 10:00, sala de reuniones BHP.',fecha:'2025-01-19 12:00',archivo:null,leidoPor:['Claudia Vega']},
+    ]},
+];
+let MSG_CONV_ACTIVA=null; // id de la conversación abierta en el panel de Mensajería
+let MSG_BUSQUEDA='';
+let MSG_ARCHIVO_PENDIENTE=null; // nombre de archivo "adjuntado" en el composer antes de enviar
+
+// ===== REQUERIMIENTOS DE CLIENTE (mejora 6 — Matching automático) =====
+// Array independiente de VACANTES: un cliente puede tener varios requerimientos abiertos en paralelo,
+// y un requerimiento puede o no derivar en una vacante formal del módulo Vacantes (vid, opcional).
+// La licencia se guarda como dato informativo del requerimiento pero, por decisión de producto,
+// NO pondera en el cálculo de compatibilidad (ver función calcularMatch).
+let REQUERIMIENTOS=[
+  {id:1,clienteId:1,cliente:'Minera Collahuasi',vid:1,cargo:'Ingeniero de Mantenimiento',turno:'4x3',faena:'Tarapacá',licencia:'Clase B',expMinAnios:5,certs:['OSHAS 18001','PMP'],disponibilidad:'Inmediata',tipoContrato:'Indefinido',fechaLimite:'2025-02-15',observaciones:'Experiencia en mantenimiento predictivo de equipos pesados.',estado:'Abierto'},
+  {id:2,clienteId:3,cliente:'Codelco',vid:2,cargo:'Supervisor de Operaciones Mina',turno:'7x7',faena:'El Teniente',licencia:'Clase B',expMinAnios:8,certs:['DS 132','Liderazgo'],disponibilidad:'30 días',tipoContrato:'Indefinido',fechaLimite:'2025-02-01',observaciones:'Se valora experiencia previa en minería subterránea.',estado:'Abierto'},
+  {id:3,clienteId:3,cliente:'Codelco',vid:6,cargo:'Psicólogo Laboral Proyecto Minero',turno:'5x2',faena:'Chuquicamata',licencia:'No requiere',expMinAnios:3,certs:['Licenciada Psicología'],disponibilidad:'Inmediata',tipoContrato:'Plazo fijo',fechaLimite:'2025-02-20',observaciones:'Proyecto de 6 meses con posibilidad de extensión.',estado:'Abierto'},
+  {id:4,clienteId:4,cliente:'BHP',vid:4,cargo:'Jefe de Turno',turno:'7x7',faena:'Escondida',licencia:'Clase B',expMinAnios:6,certs:['Bombero Minero'],disponibilidad:'15 días',tipoContrato:'Indefinido',fechaLimite:'2025-01-30',observaciones:'Turno nocturno rotativo.',estado:'Abierto'},
+  {id:5,clienteId:5,cliente:'SQM',vid:5,cargo:'Técnico Mecánico',turno:'4x3',faena:'Salar Atacama',licencia:'Clase B',expMinAnios:4,certs:['Hidráulica'],disponibilidad:'Inmediata',tipoContrato:'Indefinido',fechaLimite:'2025-01-25',observaciones:'',estado:'Abierto'},
+];
+let REQUERIMIENTO_ACTIVO=null; // id del requerimiento seleccionado en la vista de detalle de cliente (matching)
+let FORM_REQ={cargo:'',turno:'7x7',faena:'',licencia:'Clase B',expMinAnios:3,certs:'',disponibilidad:'Inmediata',tipoContrato:'Indefinido',fechaLimite:'',observaciones:''};
+
+// Nuevo Cliente — formulario completo (incluye datos empresa + contacto + vacantes iniciales)
+let FORM_CLIENTE={
+  nombre:'',rut:'',industria:'Minería',giro:'',
+  contactoNombre:'',contactoCargo:'',contactoEmail:'',contactoTel:'',
+  region:'Antofagasta',ciudad:'',direccion:'',
+  facturacionEmail:'',observaciones:'',
+  // Requerimientos/vacantes iniciales (1 o más vacantes que el cliente trae al ingresar)
+  vacantesIniciales:[], // array de {cargo,faena,turno,cantidad,prioridad,obs}
+};
+// Fila en edición dentro de las vacantes iniciales del formulario de cliente
+let FORM_CLI_VAC_NUEVA={cargo:'',faena:'',turno:'7x7',cantidad:1,prioridad:'Normal',obs:''};
+let MATCH_FILTRO='compat'; // 'compat' | 'inmediata' | 'experiencia' | 'certificaciones' | 'nuevos' | 'historicos'
+let SUGERENCIAS_DESCARTADAS=[]; // ids de candidato descartados como sugerencia para el requerimiento activo (por sesión)
+let SUGERENCIAS_PRESELECCIONADAS=[]; // ids de candidato marcados como preseleccionados (por sesión)
+
+// ===== IMPORTACIÓN MASIVA DESDE EXCEL (mejora 7) =====
+let IMPORT_PASO=1; // 1=cargar archivo, 2=vista previa/validación, 3=resumen final
+let IMPORT_FILAS=[]; // filas parseadas del Excel, cada una con su resultado de validación
+let IMPORT_NOMBRE_ARCHIVO='';
+let IMPORT_RESUMEN=null; // {leidos,importados,errores,duplicados} tras confirmar
+// Columnas esperadas en la plantilla, en este orden exacto (mejora 7, Paso 1)
+const IMPORT_COLUMNAS=['Nombre completo','RUT','Correo','Teléfono','Cargo postulado','Cliente asociado','Experiencia','Certificaciones','Disponibilidad','Faena','Turno','Licencia','Estado inicial','Observaciones'];
+
+
+let SESSION=null;
+let VISTA='dashboard';
+let VACANTE_ACTIVA=null;
+let CLIENTE_ACTIVO=null;
+let MODAL_ACTIVO=null;
+let FICHA_ACTIVA=null;
+let IMPORT_ACTIVO=false; // true mientras el usuario está dentro del flujo de Importar desde Excel
+let ETAPAS_FILTRO_CLIENTE=''; // filtro por cliente en el módulo Vista por etapa
+let ETAPAS_FILTRO_VISTA='todos'; // 'todos' | 'atrasados' | 'descartados' | 'contratados' | 'prom_cierre'
+let ETAPA_ABIERTA=null; // nombre de la etapa expandida en la vista consolidada (null = ninguna)
+let TAB_CONFIG='roles';
+let TAB_REPORTE=null;
+let ALERTA_MSG=null;
+let ALERTA_TIPO='a-ok';
+let FILTROS={vSearch:'',vEstado:'',cSearch:'',cEstado:'',cCliente:'',cRes:'',eEstado:''};
+let FORM_VAC={cargo:'',cliente:'Minera Collahuasi',tipo:'Abierto',consultor:'Roberto Fuentes',faena:'',turno:'7x7',n:1,requisitos:'',funciones:'',fechaLimite:''};
+let FORM_CAND={nombre:'',correo:'',tel:'',exp:'',certs:''};
+let FORM_ENT={tipo:'Panel',candidato:'',cargo:'',cliente:'Minera Collahuasi',fecha:'',hora:'09:00',resp:'Dr. Jorge Mena'};
+let TOGGLES={mfa:false,email:true,sms:false};
+// ===== USUARIOS DEL SISTEMA (mejora 3 — Administración de usuarios) =====
+// Independiente de ROLES (que es el catálogo de roles usado por el selector de login demo).
+// Se inicializa con los 7 usuarios demo para que la tabla no aparezca vacía, y crece con altas reales del formulario.
+let USUARIOS=ROLES.map((r,i)=>({
+  id:i+1,nombre:r.user,cargo:r.label,rolId:r.id,
+  correo:r.user.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z\s]/g,'').trim().replace(/\s+/g,'.')+'@5sconsultores.cl',
+  telefono:'+56 9 0000 0000',activo:true,
+}));
+let MODAL_USUARIO_EDIT=null; // id del usuario en edición, null = formulario de alta limpio
+let FORM_USR={nombre:'',cargo:'',rolId:'consultor',correo:'',telefono:'',activo:true,clave:''};
+
+// ===== REGISTRO MANUAL DE CANDIDATOS (mejora 4) =====
+// Formulario completo de "+ Nuevo Candidato" desde el módulo Candidatos (independiente del modal
+// acotado "add-cand" que ya existía para cargar candidatos dentro de un proceso abierto).
+let FORM_CAND_NUEVO={nombre:'',rut:'',correo:'',telefono:'',direccion:'',cargoPostula:'',experiencia:'',certificaciones:'',disponibilidad:'Inmediata',cvNombre:'',docsNombre:''};
+
+function initials(s){return s.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase()}
+function badgeClass(e){
+  const m={'Activo':'b-ok','En búsqueda':'b-info','Lista larga enviada':'b-gold','En evaluación':'b-warn','Evaluación':'b-warn','Contratado':'b-ok','Atrasado':'b-err','No apto':'b-err','Descartado':'b-err','Pendiente':'b-gray','Apto':'b-ok','No Apto':'b-err','Aprobada':'b-ok','Rechazada':'b-err','Oferta emitida':'b-gold','Aprobado por cliente':'b-gold','Lista larga':'b-info','Entrevista de panel':'b-warn','Evaluación psicolaboral':'b-warn','Examen preocupacional':'b-warn','Validación documental':'b-warn','Programada':'b-info','Realizada':'b-ok','Cancelada':'b-err','Reprogramada':'b-warn','Cierre':'b-info'};
+  return m[e]||'b-gray';
+}
+function meses(){return['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']}
+
+// ===== TIEMPOS POR ETAPA (mejora 2) =====
+// Secuencia estándar de las 3 fases del proceso, mapeada a los valores de `estado` que usa el prototipo.
+const SECUENCIA_ETAPAS=['Lista larga','Aprobado por cliente','Entrevista de panel','Evaluación psicolaboral','Examen preocupacional','Validación documental','Oferta emitida','Contratado'];
+const ETAPA_LABEL={'Lista larga':'Lista larga','Aprobado por cliente':'Aprobación cliente','Entrevista de panel':'Panel','Evaluación psicolaboral':'Evaluación psicolaboral','Examen preocupacional':'Examen preocupacional','Validación documental':'Validación documental','Oferta emitida':'Oferta y cierre','Contratado':'Contratación'};
+// Duración simulada (en días) por etapa para un candidato dado. Determinística por id+etapa
+// (no aleatoria en cada render) para que el timeline no "salte" cada vez que se actualiza la vista.
+function duracionEtapa(candId,etapaIdx){
+  const seed=(candId*7+etapaIdx*13)%6; // 0..5
+  return 2+seed; // entre 2 y 7 días, estable para ese candidato+etapa
+}
+// Construye el historial de etapas ya transcurridas para un candidato, con fecha de inicio/término y duración.
+// Si el candidato está "No apto"/"Descartado", el timeline se corta en la etapa donde quedó.
+function timelineCandidato(c){
+  let idx=SECUENCIA_ETAPAS.indexOf(c.estado);
+  if(idx===-1)idx=SECUENCIA_ETAPAS.length-1; // estados terminales raros -> mostrar secuencia completa
+  const hoy=new Date();
+  // Para que las fechas terminen "hoy" en la etapa actual, retrocedemos sumando las duraciones desde el final.
+  const duraciones=[];
+  for(let i=0;i<=idx;i++)duraciones.push(duracionEtapa(c.id,i));
+  const totalDias=duraciones.reduce((a,b)=>a+b,0);
+  let cursor=new Date(hoy.getTime()-totalDias*86400000);
+  const filas=[];
+  for(let i=0;i<=idx;i++){
+    const dur=duraciones[i];
+    const inicio=new Date(cursor.getTime());
+    const fin=new Date(cursor.getTime()+dur*86400000);
+    const esActual=(i===idx)&&!['Contratado','No apto','Descartado'].includes(c.estado)?false:(i===idx);
+    filas.push({
+      etapa:ETAPA_LABEL[SECUENCIA_ETAPAS[i]]||SECUENCIA_ETAPAS[i],
+      inicio,fin,dias:dur,
+      enCurso:i===idx&&!['Contratado','No apto','Descartado'].includes(c.estado),
+    });
+    cursor=fin;
+  }
+  return {filas,totalDias};
+}
+function fmtFecha(d){return d.toLocaleDateString('es-CL',{day:'2-digit',month:'short'});}
+
+// ===== MENSAJERÍA INTERNA — lógica de acceso y datos (mejora 5) =====
+// Regla de comunicación: solo pueden verse/escribirse usuarios con permisos relacionados, es decir,
+// el usuario activo debe figurar en la lista de `participantes` de la conversación. Esto ya delimita
+// naturalmente quién puede hablar con quién (ej. el Cliente solo está en sus propias conversaciones de
+// proceso/candidato; el Analista no aparece en ninguna porque su rol no incluye mensajería).
+function conversacionesVisibles(){
+  const yo=SESSION?.user;
+  if(!yo)return[];
+  return CONVERSACIONES.filter(c=>c.participantes.includes(yo));
+}
+function noLeidosEnConv(conv){
+  const yo=SESSION?.user;
+  if(!yo)return 0;
+  return conv.mensajes.filter(m=>m.de!==yo&&!m.leidoPor.includes(yo)).length;
+}
+function marcarConvLeida(convId){
+  const yo=SESSION?.user;
+  if(!yo)return;
+  CONVERSACIONES=CONVERSACIONES.map(c=>{
+    if(c.id!==convId)return c;
+    return {...c,mensajes:c.mensajes.map(m=>m.leidoPor.includes(yo)?m:{...m,leidoPor:[...m.leidoPor,yo]})};
+  });
+}
+function tituloConversacion(conv){
+  if(conv.tipo==='individual'){
+    const otro=conv.participantes.find(p=>p!==SESSION?.user)||conv.participantes[0];
+    return otro;
+  }
+  return conv.titulo||'Conversación';
+}
+function iconoConversacion(conv){
+  if(conv.tipo==='proceso')return 'ti-briefcase';
+  if(conv.tipo==='candidato')return 'ti-user';
+  return 'ti-user-circle';
+}
+function fmtHora(fechaStr){
+  // fechaStr formato 'YYYY-MM-DD HH:MM' -> 'dd mmm, HH:MM'
+  const [f,h]=fechaStr.split(' ');
+  const d=new Date(f+'T'+(h||'00:00'));
+  return d.toLocaleDateString('es-CL',{day:'2-digit',month:'short'})+', '+(h||'');
+}
+
+// ===== MATCHING AUTOMÁTICO CLIENTE-CANDIDATO (mejora 6) =====
+
+// --- Extracción de datos desde los campos de texto libre ya existentes en CANDIDATOS ---
+function expAniosDe(c){
+  const m=(c.exp||'').match(/(\d+)/);
+  return m?parseInt(m[1]):0;
+}
+function certsListDe(c){
+  return (c.certs||'').split(',').map(s=>s.trim()).filter(Boolean);
+}
+function dispEsInmediata(c){
+  return /inmediata|disponible/i.test(c.disp||'');
+}
+function dispDiasDe(c){
+  if(dispEsInmediata(c))return 0;
+  const m=(c.disp||'').match(/(\d+)/);
+  return m?parseInt(m[1]):999; // sin dato -> se trata como la peor disponibilidad
+}
+
+// --- Clasificación del candidato respecto al universo de un requerimiento ---
+// 'nuevo'      -> nunca ha tenido un proceso (vid=0 y nunca contratado/descartado)
+// 'historico'  -> tuvo procesos pero no fue contratado, y no fue descartado por incumplimiento
+// 'descartado_cierre' -> quedó fuera porque la vacante se cerró, no por no cumplir
+// 'descartado_incumplimiento' -> no se sugiere nunca (filtrado antes del scoring)
+function clasificarCandidato(c){
+  const motivo=MOTIVO_DESCARTE[c.id];
+  if(motivo==='incumplimiento')return 'descartado_incumplimiento';
+  if(motivo==='cierre_vacante')return 'descartado_cierre';
+  if(c.estado==='Contratado')return 'contratado'; // ya no es candidato disponible
+  if(c.vid===0||c.estado==='Histórico no contratado')return c.vid===0&&!c.cliente?'nuevo':'historico';
+  return 'historico';
+}
+
+// --- Scoring ponderado (0-100) entre un REQUERIMIENTO y un CANDIDATO ---
+// Pesos: cargo 30, experiencia 20, certificaciones 20, turno 15, faena/zona 10, disponibilidad 5.
+// (Licencia se excluye del cálculo por decisión de producto; ver nota en la definición de REQUERIMIENTOS.)
+function calcularMatch(req,c){
+  let score=0;
+  const detalle=[];
+  // Cargo (similar o igual)
+  const cargoIgual=c.cargo.toLowerCase()===req.cargo.toLowerCase();
+  const cargoParecido=!cargoIgual&&(c.cargo.toLowerCase().split(' ').some(w=>w.length>3&&req.cargo.toLowerCase().includes(w)));
+  if(cargoIgual){score+=30;detalle.push(['Cargo',true,'Coincide exactamente']);}
+  else if(cargoParecido){score+=15;detalle.push(['Cargo',null,'Cargo similar']);}
+  else detalle.push(['Cargo',false,'Cargo distinto']);
+  // Experiencia mínima
+  const exp=expAniosDe(c);
+  if(exp>=req.expMinAnios){score+=20;detalle.push(['Experiencia',true,`${exp} años (mín. ${req.expMinAnios})`]);}
+  else if(exp>=req.expMinAnios-2){score+=10;detalle.push(['Experiencia',null,`${exp} años (algo bajo el mínimo de ${req.expMinAnios})`]);}
+  else detalle.push(['Experiencia',false,`${exp} años (bajo el mínimo de ${req.expMinAnios})`]);
+  // Certificaciones (cuántas de las requeridas posee, en texto libre)
+  const certsCand=certsListDe(c).map(s=>s.toLowerCase());
+  const reqCerts=req.certs||[];
+  const certsMatch=reqCerts.filter(rc=>certsCand.some(cc=>cc.includes(rc.toLowerCase())||rc.toLowerCase().includes(cc)));
+  if(reqCerts.length===0){score+=20;detalle.push(['Certificaciones',null,'Sin requisito específico']);}
+  else if(certsMatch.length===reqCerts.length){score+=20;detalle.push(['Certificaciones',true,`Cumple ${certsMatch.length}/${reqCerts.length}`]);}
+  else if(certsMatch.length>0){score+=Math.round(20*certsMatch.length/reqCerts.length);detalle.push(['Certificaciones',null,`Cumple ${certsMatch.length}/${reqCerts.length}`]);}
+  else detalle.push(['Certificaciones',false,`No cumple ninguna de las ${reqCerts.length} requeridas`]);
+  // Turno (se compara contra el turno de su último proceso registrado, si existe)
+  const turnoCand=(VACANTES.find(v=>v.id===c.vid)||{}).turno;
+  if(turnoCand&&turnoCand===req.turno){score+=15;detalle.push(['Turno',true,`${turnoCand} coincide`]);}
+  else if(!turnoCand){score+=7;detalle.push(['Turno',null,'Sin dato de turno previo']);}
+  else detalle.push(['Turno',false,`${turnoCand} no coincide con ${req.turno}`]);
+  // Faena / zona
+  if(c.faena&&req.faena&&c.faena.toLowerCase()===req.faena.toLowerCase()){score+=10;detalle.push(['Faena',true,`${c.faena} coincide`]);}
+  else if(c.faena){score+=3;detalle.push(['Faena',null,`${c.faena} ≠ ${req.faena}`]);}
+  else detalle.push(['Faena',false,'Sin dato']);
+  // Disponibilidad
+  const dias=dispDiasDe(c);
+  if(dias===0){score+=5;detalle.push(['Disponibilidad',true,'Inmediata']);}
+  else if(dias<=15){score+=3;detalle.push(['Disponibilidad',null,`${dias} días`]);}
+  else detalle.push(['Disponibilidad',false,`${dias} días`]);
+  return {score:Math.min(100,score),detalle};
+}
+
+// --- Construye la lista de sugerencias para un requerimiento, ya ordenada y filtrada ---
+function sugerenciasPara(reqId){
+  const req=REQUERIMIENTOS.find(r=>r.id===reqId);
+  if(!req)return[];
+  const candidatosBase=CANDIDATOS.filter(c=>{
+    const clase=clasificarCandidato(c);
+    if(clase==='descartado_incumplimiento'||clase==='contratado')return false;
+    if(SUGERENCIAS_DESCARTADAS.includes(c.id))return false;
+    return true;
+  });
+  let resultados=candidatosBase.map(c=>{
+    const {score,detalle}=calcularMatch(req,c);
+    return {candidato:c,score,detalle,clase:clasificarCandidato(c)};
+  });
+  // Filtros de la barra de Matching
+  if(MATCH_FILTRO==='inmediata')resultados=resultados.filter(r=>dispEsInmediata(r.candidato));
+  else if(MATCH_FILTRO==='experiencia')resultados=resultados.filter(r=>expAniosDe(r.candidato)>=req.expMinAnios);
+  else if(MATCH_FILTRO==='certificaciones')resultados=resultados.filter(r=>r.detalle.find(d=>d[0]==='Certificaciones')?.[1]!==false);
+  else if(MATCH_FILTRO==='nuevos')resultados=resultados.filter(r=>r.clase==='nuevo');
+  else if(MATCH_FILTRO==='historicos')resultados=resultados.filter(r=>r.clase==='historico'||r.clase==='descartado_cierre');
+  // Orden: mayor compatibilidad primero, salvo que el filtro priorice otra dimensión.
+  if(MATCH_FILTRO==='experiencia')resultados.sort((a,b)=>expAniosDe(b.candidato)-expAniosDe(a.candidato));
+  else if(MATCH_FILTRO==='inmediata')resultados.sort((a,b)=>dispDiasDe(a.candidato)-dispDiasDe(b.candidato));
+  else resultados.sort((a,b)=>b.score-a.score);
+  return resultados;
+}
+
+function render(){
+  document.getElementById('app').innerHTML=buildApp();
+  attachEvents();
+}
+function showAlerta(msg,tipo){
+  ALERTA_MSG=msg;ALERTA_TIPO=tipo||'a-ok';
+  render();
+  setTimeout(()=>{ALERTA_MSG=null;render();},4000);
+}
+// ===== MOBILE SIDEBAR =====
+function toggleSidebar(){
+  const sb=document.querySelector('.sidebar');
+  const ov=document.getElementById('sb-overlay');
+  if(!sb||!ov)return;
+  const isOpen=sb.classList.contains('open');
+  isOpen?closeSidebar():(sb.classList.add('open'),ov.classList.add('visible'));
+}
+function closeSidebar(){
+  const sb=document.querySelector('.sidebar');
+  const ov=document.getElementById('sb-overlay');
+  if(sb)sb.classList.remove('open');
+  if(ov)ov.classList.remove('visible');
+}
+// ===== FIN MOBILE SIDEBAR =====
+
+function navTo(v){
+  if(!puedeVer(v))return;
+  VISTA=v;VACANTE_ACTIVA=null;CLIENTE_ACTIVO=null;FICHA_ACTIVA=null;IMPORT_ACTIVO=false;
+  closeSidebar(); // cierra el menú mobile al navegar
+  render();
+}
+
+// ===== BUILD HTML =====
+function buildApp(){
+  if(!SESSION) return buildLogin();
+  // Si el detalle abierto pertenece a un módulo sin permiso, lo cerramos (defensa por cambio de rol)
+  if(VACANTE_ACTIVA&&!puedeVer('vacantes')&&!puedeVer('candidatos'))VACANTE_ACTIVA=null;
+  if(CLIENTE_ACTIVO&&!puedeVer('clientes'))CLIENTE_ACTIVO=null;
+  if(FICHA_ACTIVA&&!puedeVer('candidatos'))FICHA_ACTIVA=null;
+  if(IMPORT_ACTIVO&&!puedeVer('candidatos'))IMPORT_ACTIVO=false;
+  // La vista de lista siempre debe ser una que el rol pueda ver
+  VISTA=vistaPermitidaOFallback(VISTA);
+  let content='';
+  if(VACANTE_ACTIVA) content=buildProceso();
+  else if(CLIENTE_ACTIVO) content=buildDetalleCliente();
+  else if(FICHA_ACTIVA) content=buildFicha();
+  else if(IMPORT_ACTIVO) content=buildImportarExcel();
+  else {
+    const map={dashboard:buildDashboard,clientes:buildClientes,vacantes:buildVacantes,candidatos:buildCandidatos,agenda:buildAgenda,evaluaciones:buildEvaluaciones,etapas:buildEtapas,mensajeria:buildMensajeria,reportes:buildReportes,carpeta:buildCarpeta,configuracion:buildConfiguracion};
+    content=(map[VISTA]||buildDashboard)();
+  }
+  const titulo=VACANTE_ACTIVA?VACANTE_ACTIVA.cargo:CLIENTE_ACTIVO?CLIENTE_ACTIVO.nombre:FICHA_ACTIVA?FICHA_ACTIVA.nombre:IMPORT_ACTIVO?'Importar candidatos desde Excel':({dashboard:'Página principal',clientes:'Clientes',vacantes:'Vacantes',candidatos:'Candidatos',agenda:'Agenda de entrevistas',evaluaciones:'Evaluaciones',etapas:'Vista por etapa del proceso',mensajeria:'Mensajería',reportes:'Reportes',carpeta:'Carpeta digital',configuracion:'Configuración y seguridad'}[VISTA]||'');
+  const noLeidosTotal=conversacionesVisibles().reduce((acc,c)=>acc+noLeidosEnConv(c),0);
+  const navItemsAll=[
+    {id:'dashboard',icon:'ti-layout-dashboard',label:'Página principal'},
+    {id:'etapas',icon:'ti-layout-kanban',label:'Vista por etapa'},
+    {id:'clientes',icon:'ti-building-factory',label:'Clientes'},
+    {id:'vacantes',icon:'ti-briefcase',label:'Vacantes'},
+    {id:'candidatos',icon:'ti-users',label:'Candidatos'},
+    {id:'agenda',icon:'ti-calendar-event',label:'Agenda'},
+    {id:'evaluaciones',icon:'ti-clipboard-check',label:'Evaluaciones'},
+    {id:'mensajeria',icon:'ti-message-2',label:'Mensajería',badge:noLeidosTotal},
+    {id:'reportes',icon:'ti-chart-bar',label:'Reportes'},
+    {id:'carpeta',icon:'ti-folder-open',label:'Carpeta Digital'},
+    {id:'configuracion',icon:'ti-settings',label:'Configuración'},
+  ];
+  // Solo se listan -y por lo tanto solo se ven en el sidebar- los módulos permitidos para el rol activo,
+  // y respetando el orden declarado en PERMISOS[rol].modulos.
+  const modulosRol=permisosActuales().modulos;
+  const navItems=modulosRol.map(id=>navItemsAll.find(n=>n.id===id)).filter(Boolean);
+  const curV=VACANTE_ACTIVA||CLIENTE_ACTIVO||FICHA_ACTIVA?'':VISTA;
+  return `
+  <div class="shell">
+    <div class="sidebar">
+      <div class="sb-logo">
+        <img src="https://home.5sconsultores.cl/img/Logo_5s_web.jpg" alt="5S Consultores" style="height:36px;width:auto;object-fit:contain;flex-shrink:0">
+        <div class="sb-txt"><strong>5S Consultores</strong>SIGRS v1.0</div>
+      </div>
+      <nav class="sb-nav">
+        <div class="nav-sec">Módulos</div>
+        ${navItems.map(n=>`<div class="nav-item${curV===n.id?' active':''}" onclick="navTo('${n.id}')"><i class="ti ${n.icon}"></i><span style="flex:1">${n.label}</span>${n.badge?`<span class="notif">${n.badge}</span>`:''}</div>`).join('')}
+      </nav>
+      <div class="sb-user">
+        <div class="avatar">${initials(SESSION.user)}</div>
+        <div class="u-info"><strong>${SESSION.user.split(' ').slice(0,2).join(' ')}</strong><span>${SESSION.label}</span></div>
+      </div>
+    </div>
+    <div class="main">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="btn-hamburger" onclick="toggleSidebar()" title="Menú"><i class="ti ti-menu-2"></i></button>
+          <div class="topbar-title">${titulo}</div>
+        </div>
+        <div class="topbar-r">
+          <span style="position:relative;cursor:pointer"><i class="ti ti-bell" style="font-size:20px;color:var(--g500)"></i><span class="notif" style="position:absolute;top:-4px;right:-5px">3</span></span>
+          <span class="badge b-gold topbar-badge-rol">${SESSION.label}</span>
+          <button class="btn btn-outline btn-sm" onclick="doLogout()"><i class="ti ti-logout"></i>Salir</button>
+        </div>
+      </div>
+      <div class="page">
+        ${ALERTA_MSG?`<div class="alert ${ALERTA_TIPO}"><i class="ti ti-check"></i>${ALERTA_MSG}</div>`:''}
+        ${content}
+        ${MODAL_ACTIVO?buildModal():''}
+      </div>
+    </div>
+    <div class="sb-overlay" id="sb-overlay" onclick="closeSidebar()"></div>
+  </div>`;
+}
+
+// LOGIN
+function buildLogin(){
+  const activos=USUARIOS.filter(u=>u.activo);
+  return `<div class="login-page">
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="https://home.5sconsultores.cl/img/Logo_5s_web.jpg" alt="5S Consultores" style="height:72px;width:auto;object-fit:contain;margin-bottom:12px">
+      <div style="font-weight:700;font-size:17px;color:var(--navy)">Sistema Integrado de Gestión</div>
+      <div style="font-size:13px;color:var(--g500);margin-top:3px">Reclutamiento y Selección – 5S Consultores</div>
+    </div>
+    <div class="fgb"><label class="fl">Usuario</label><input class="fi" id="li-user" value="usuario@5sconsultores.cl"></div>
+    <div class="fgb"><label class="fl">Contraseña</label><input class="fi" type="password" id="li-pass" placeholder="••••••••"></div>
+    <div class="fgb"><label class="fl">Acceder como (demo)</label>
+      <select class="fs" id="li-rol">
+        ${activos.map(u=>`<option value="${u.id}">${u.nombre} — ${u.cargo}</option>`).join('')}
+      </select>
+    </div>
+    <div id="li-err" style="display:none" class="alert a-err"><i class="ti ti-alert-circle"></i>Ingrese una contraseña válida.</div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:10px" onclick="doLogin()"><i class="ti ti-login"></i>Iniciar sesión</button>
+    <p class="muted" style="text-align:center;margin-top:12px">Contraseña demo: cualquier texto de 3+ caracteres · Los usuarios inactivos no aparecen en esta lista.</p>
+  </div></div>`;
+}
+
+// DASHBOARD
+function buildDashboard(){
+  const activas=VACANTES.filter(v=>v.estado!=='Contratado').length;
+  const enProceso=CANDIDATOS.filter(c=>!['Contratado','No apto','Descartado'].includes(c.estado)).length;
+  const enEval=CANDIDATOS.filter(c=>['Evaluación psicolaboral','Examen preocupacional','Validación documental','Entrevista de panel'].includes(c.estado)).length;
+  const contratados=CANDIDATOS.filter(c=>c.estado==='Contratado').length;
+  const atrasados=VACANTES.filter(v=>v.estado==='Atrasado').length;
+  const descartados=CANDIDATOS.filter(c=>['No apto','Descartado'].includes(c.estado)).length;
+  const barVals=[2,1,1,2,1,1];
+  const barCols=['var(--navy-light)','var(--gold)','var(--warn)','var(--warn)','var(--info)','var(--ok)'];
+  const barLabels=['Lista larga','Aprobado','Panel','Evaluación','Oferta','Contratado'];
+  const maxB=Math.max(...barVals);
+  return `
+  <div class="metrics">
+    <div class="mc t-blue" onclick="navTo('vacantes')"><i class="ti ti-briefcase mi"></i><div class="ml">Vacantes activas</div><div class="mv">${activas}</div><div class="ms">de ${VACANTES.length} totales</div></div>
+    <div class="mc t-gold" onclick="navTo('candidatos')"><i class="ti ti-users mi"></i><div class="ml">Candidatos en proceso</div><div class="mv">${enProceso}</div><div class="ms">activos en etapas</div></div>
+    <div class="mc t-warn" onclick="navTo('evaluaciones')"><i class="ti ti-clipboard-check mi"></i><div class="ml">En evaluación</div><div class="mv">${enEval}</div><div class="ms">candidatos pendientes</div></div>
+    <div class="mc t-green" onclick="ETAPAS_FILTRO_VISTA='contratados';ETAPAS_FILTRO_CLIENTE='';navTo('etapas')"><i class="ti ti-circle-check mi"></i><div class="ml">Contratados</div><div class="mv">${contratados}</div><div class="ms">este período</div></div>
+    <div class="mc t-red" onclick="ETAPAS_FILTRO_VISTA='atrasados';ETAPAS_FILTRO_CLIENTE='';navTo('etapas')"><i class="ti ti-clock-exclamation mi"></i><div class="ml">Procesos atrasados</div><div class="mv">${atrasados}</div><div class="ms">requieren atención</div></div>
+    <div class="mc t-gray" onclick="ETAPAS_FILTRO_VISTA='descartados';ETAPAS_FILTRO_CLIENTE='';navTo('etapas')"><i class="ti ti-user-x mi"></i><div class="ml">Candidatos descartados</div><div class="mv">${descartados}</div><div class="ms">carta enviada auto.</div></div>
+    <div class="mc t-blue" onclick="ETAPAS_FILTRO_VISTA='prom_cierre';ETAPAS_FILTRO_CLIENTE='';navTo('etapas')"><i class="ti ti-clock mi"></i><div class="ml">Tiempo prom. cierre</div><div class="mv">34<span style="font-size:16px">d</span></div><div class="ms">días promedio</div></div>
+    <div class="mc t-gold" onclick="navTo('clientes')"><i class="ti ti-building-factory mi"></i><div class="ml">Clientes activos</div><div class="mv">5</div><div class="ms">sector minero</div></div>
+  </div>
+  <div class="grid2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="section-title">Candidatos por etapa</div>
+      <div class="bar-chart" style="margin-top:10px">
+        ${barVals.map((v,i)=>`<div class="bc"><div class="bv">${v}</div><div class="bf" style="height:${v===0?4:Math.round((v/maxB)*70)}px;background:${barCols[i]}"></div><div class="bl">${barLabels[i]}</div></div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Vacantes por cliente</div>
+      <div style="margin-top:10px">
+        ${CLIENTES.map(c=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${c.nombre}</span><strong>${c.vacantes}</strong></div><div class="pbar"><div class="pfill" style="width:${Math.round((c.vacantes/12)*100)}%"></div></div></div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-title">Actividad reciente</div>
+    ${HISTORIAL.slice(0,5).map(h=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--g200)">
+      <div class="avatar sm" style="background:var(--navy-light);color:#fff">${initials(h.user)}</div>
+      <div><span style="font-weight:600;font-size:12px">${h.user}</span> <span style="font-size:12px;color:var(--g500)">– ${h.accion}</span><div style="font-size:11px;color:var(--g500);margin-top:2px">${h.fecha}</div></div>
+    </div>`).join('')}
+  </div>`;
+}
+
+// CLIENTES
+function buildClientes(){
+  const search=(document.getElementById('cl-search')||{value:''}).value||'';
+  const filtered=CLIENTES.filter(c=>c.nombre.toLowerCase().includes(search.toLowerCase()));
+  return `
+  <div class="fg">
+    <div class="sbox"><i class="ti ti-search" style="color:var(--g500)"></i><input id="cl-search" placeholder="Buscar cliente..." oninput="render()" value="${FILTROS.clSearch||''}"></div>
+    <button class="btn btn-primary" onclick="abrirNuevoCliente()"><i class="ti ti-plus"></i>Nuevo cliente</button>
+  </div>
+  <div class="card" style="padding:0">
+  <div class="twrap"><table>
+    <thead><tr><th>Empresa</th><th>Contacto</th><th>Procesos</th><th>Vacantes</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>
+    ${filtered.map(c=>`<tr>
+      <td><div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar sm" style="background:var(--navy);color:var(--gold)">${initials(c.nombre)}</div>
+        <div><div style="font-weight:600">${c.nombre}</div><div class="muted">${c.email}</div></div>
+      </div></td>
+      <td>${c.contacto}</td>
+      <td><span class="badge b-info">${c.activos}</span></td>
+      <td><strong>${c.vacantes}</strong></td>
+      <td><span class="badge ${badgeClass(c.estado)}">${c.estado}</span></td>
+      <td><button class="btn btn-outline btn-sm" onclick="verCliente(${c.id})"><i class="ti ti-eye"></i>Ver detalle</button></td>
+    </tr>`).join('')}
+    </tbody>
+  </table></div></div>`;
+}
+
+// DETALLE CLIENTE
+function buildDetalleCliente(){
+  const c=CLIENTE_ACTIVO;
+  const misV=VACANTES.filter(v=>v.clienteId===c.id);
+  const misC=CANDIDATOS.filter(x=>x.cliente===c.nombre);
+  const misReq=REQUERIMIENTOS.filter(r=>r.clienteId===c.id);
+  // Si hay un requerimiento activo pero ya no pertenece a este cliente (cambio de cliente), se limpia.
+  if(REQUERIMIENTO_ACTIVO&&!misReq.some(r=>r.id===REQUERIMIENTO_ACTIVO))REQUERIMIENTO_ACTIVO=null;
+  return `
+  <button class="btn btn-outline btn-sm" style="margin-bottom:14px" onclick="volverClientes()"><i class="ti ti-arrow-left"></i>Volver a clientes</button>
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+    <div class="avatar lg" style="background:var(--navy);color:var(--gold)">${initials(c.nombre)}</div>
+    <div><div style="font-size:19px;font-weight:700;color:var(--navy)">${c.nombre}</div><div class="muted">Contacto: ${c.contacto} · ${c.email}</div></div>
+  </div>
+  <div class="grid3" style="margin-bottom:16px">
+    <div class="mc t-blue"><div class="ml">Procesos activos</div><div class="mv">${c.activos}</div></div>
+    <div class="mc t-gold"><div class="ml">Vacantes totales</div><div class="mv">${c.vacantes}</div></div>
+    <div class="mc t-green"><div class="ml">Estado</div><div class="mv" style="font-size:18px">${c.estado}</div></div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="section-title">Vacantes asociadas</div>
+    ${misV.length===0?'<div class="empty"><i class="ti ti-briefcase"></i>Sin vacantes</div>':misV.map(v=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--g200)">
+      <div><div style="font-weight:600">${v.cargo}</div><div class="muted">${v.tipo} · ${v.faena} · ${v.consultor}</div></div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="badge ${badgeClass(v.estado)}">${v.estado}</span>
+        <button class="btn btn-outline btn-sm" onclick="verProceso(${v.id})"><i class="ti ti-eye"></i></button>
+      </div>
+    </div>`).join('')}
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="section-title">Candidatos vinculados</div>
+    ${misC.map(x=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--g200)">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar sm" style="background:var(--navy-light);color:#fff">${initials(x.nombre)}</div>
+        <div><div style="font-weight:600">${x.nombre}</div><div class="muted">${x.cargo}</div></div>
+      </div>
+      <span class="badge ${badgeClass(x.estado)}">${x.estado}</span>
+    </div>`).join('')}
+  </div>
+  ${buildMatchingCliente(c,misReq)}`;
+}
+
+// Bloque de Requerimientos + Matching automático (mejora 6), en dos columnas.
+function buildMatchingCliente(cliente,misReq){
+  const reqActivo=misReq.find(r=>r.id===REQUERIMIENTO_ACTIVO);
+  return `
+  <div class="card">
+    <div class="sh">
+      <div class="section-title" style="margin:0">Requerimientos y matching automático</div>
+      <button class="btn btn-primary btn-sm" onclick="abrirNuevoRequerimiento(${cliente.id})"><i class="ti ti-plus"></i>Nuevo Requerimiento</button>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div>
+        ${misReq.length===0?'<div class="empty" style="padding:24px"><i class="ti ti-clipboard-list"></i>Sin requerimientos registrados</div>':misReq.map(r=>`
+        <div class="card" style="cursor:pointer;border:${r.id===REQUERIMIENTO_ACTIVO?'2px solid var(--navy)':'1px solid var(--g200)'};padding:13px;margin-bottom:10px" onclick="seleccionarRequerimiento(${r.id})">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+            <div>
+              <div style="font-weight:700;font-size:13px;color:var(--navy)">${r.cargo}</div>
+              <div class="muted" style="margin-top:2px">${r.faena} · Turno ${r.turno} · ${r.tipoContrato}</div>
+            </div>
+            <span class="badge ${r.estado==='Abierto'?'b-info':'b-gray'}">${r.estado}</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+            <span class="chip"><i class="ti ti-clock" style="font-size:11px"></i> Exp. mín. ${r.expMinAnios}a</span>
+            <span class="chip"><i class="ti ti-calendar" style="font-size:11px"></i> Vence ${r.fechaLimite}</span>
+          </div>
+        </div>`).join('')}
+      </div>
+      <div>
+        ${reqActivo?buildPanelRequerimiento(reqActivo):'<div class="empty" style="padding:40px 20px"><i class="ti ti-target-arrow"></i>Selecciona un requerimiento para ver sus sugerencias</div>'}
+      </div>
+    </div>
+  </div>`;
+}
+
+// Columna izquierda detallada (al seleccionar un requerimiento) + columna derecha de sugerencias.
+function buildPanelRequerimiento(r){
+  return `
+  <div class="card" style="background:var(--g100);margin-bottom:12px">
+    <div class="section-title" style="font-size:13px">Detalle del requerimiento</div>
+    ${[['Cliente',r.cliente],['Cargo requerido',r.cargo],['Turno',r.turno],['Faena',r.faena],['Licencia',r.licencia],['Experiencia mínima',r.expMinAnios+' años'],['Certificaciones',(r.certs||[]).join(', ')||'—'],['Disponibilidad',r.disponibilidad],['Tipo de contrato',r.tipoContrato],['Fecha límite',r.fechaLimite],['Observaciones',r.observaciones||'—']].map(([k,v])=>`<div class="cr" style="padding:6px 0"><span class="muted" style="font-size:11px">${k}</span><span style="font-weight:500;font-size:12px;text-align:right;max-width:60%">${v}</span></div>`).join('')}
+  </div>
+  ${buildSugerencias(r)}`;
+}
+
+function buildSugerencias(r){
+  const filtros=[
+    {id:'compat',label:'Mayor compatibilidad'},
+    {id:'inmediata',label:'Disponibilidad inmediata'},
+    {id:'experiencia',label:'Experiencia'},
+    {id:'certificaciones',label:'Certificaciones'},
+    {id:'nuevos',label:'Candidatos nuevos'},
+    {id:'historicos',label:'Candidatos históricos'},
+  ];
+  const sugerencias=sugerenciasPara(r.id);
+  return `
+  <div class="sh">
+    <div class="section-title" style="font-size:13px;margin:0">Perfiles sugeridos (${sugerencias.length})</div>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+    ${filtros.map(f=>`<span class="chip" style="cursor:pointer;${MATCH_FILTRO===f.id?'background:var(--navy);color:#fff':''}" onclick="MATCH_FILTRO='${f.id}';render()">${f.label}</span>`).join('')}
+  </div>
+  ${sugerencias.length===0?'<div class="empty" style="padding:24px"><i class="ti ti-user-search"></i>Sin candidatos que calcen con este filtro</div>':sugerencias.map(s=>buildTarjetaSugerencia(r,s)).join('')}`;
+}
+
+function buildTarjetaSugerencia(r,s){
+  const c=s.candidato;
+  const preseleccionado=SUGERENCIAS_PRESELECCIONADAS.includes(c.id);
+  const colorScore=s.score>=75?'var(--ok)':s.score>=50?'var(--warn)':'var(--err)';
+  const claseLabel={nuevo:'Candidato nuevo',historico:'Histórico',descartado_cierre:'Descartado por cierre de vacante'}[s.clase]||'';
+  return `
+  <div class="card" style="margin-bottom:10px;${preseleccionado?'border-color:var(--ok)':''}">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+      <div style="display:flex;gap:10px">
+        <div class="avatar sm" style="background:var(--navy-light);color:#fff">${initials(c.nombre)}</div>
+        <div>
+          <div style="font-weight:700;font-size:13px">${c.nombre} ${preseleccionado?'<span class="badge b-ok" style="margin-left:4px">Preseleccionado</span>':''}</div>
+          <div class="muted" style="font-size:12px">${c.cargo} · ${expAniosDe(c)} años · ${c.faena||'Sin faena'}</div>
+          <div class="muted" style="font-size:11px;margin-top:2px">${(c.certs||'—')}</div>
+          ${claseLabel?`<span class="chip" style="margin-top:4px;font-size:10px">${claseLabel}</span>`:''}
+        </div>
+      </div>
+      <div style="text-align:center;min-width:56px">
+        <div style="font-size:20px;font-weight:800;color:${colorScore}">${s.score}%</div>
+        <div class="muted" style="font-size:10px">match</div>
+      </div>
+    </div>
+    <div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap">
+      ${s.detalle.map(([k,ok])=>`<span class="chip" style="font-size:10px;${ok===true?'background:var(--ok-bg);color:var(--ok)':ok===false?'background:var(--err-bg);color:var(--err)':''}">${k}</span>`).join('')}
+    </div>
+    <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn btn-outline btn-sm" onclick="verFicha(${c.id})"><i class="ti ti-eye"></i>Ver ficha</button>
+      <button class="btn btn-gold btn-sm" onclick="asociarCandidatoARequerimiento(${r.id},${c.id})"><i class="ti ti-link"></i>Asociar</button>
+      <button class="btn ${preseleccionado?'btn-success':'btn-outline'} btn-sm" onclick="togglePreseleccion(${c.id})"><i class="ti ti-star"></i>${preseleccionado?'Preseleccionado':'Preseleccionar'}</button>
+      <button class="btn btn-outline btn-sm" onclick="abrirMensajeSobreCandidato('${c.nombre.replace(/'/g,"\\'")}')"><i class="ti ti-message-2"></i>Mensaje</button>
+      <button class="btn btn-danger btn-sm" onclick="descartarSugerencia(${c.id})"><i class="ti ti-x"></i>Descartar</button>
+    </div>
+  </div>`;
+}
+
+
+
+// VACANTES
+function buildVacantes(){
+  const s=FILTROS.vSearch||'';
+  const e=FILTROS.vEstado||'';
+  const filtered=VACANTES.filter(v=>(s===''||v.cargo.toLowerCase().includes(s.toLowerCase())||v.cliente.toLowerCase().includes(s.toLowerCase()))&&(e===''||v.estado===e));
+  return `
+  <div class="fg">
+    <div class="sbox"><i class="ti ti-search" style="color:var(--g500)"></i><input placeholder="Buscar cargo o cliente..." oninput="FILTROS.vSearch=this.value;render()" value="${s}"></div>
+    <select class="fs" style="width:auto" onchange="FILTROS.vEstado=this.value;render()">
+      <option value="">Todos los estados</option>
+      ${['En búsqueda','Lista larga enviada','En evaluación','Cierre','Contratado','Atrasado'].map(x=>`<option${e===x?' selected':''}>${x}</option>`).join('')}
+    </select>
+    <button class="btn btn-gold" onclick="openModal('nueva-vacante')"><i class="ti ti-plus"></i>Nueva solicitud</button>
+  </div>
+  <div class="card" style="padding:0"><div class="twrap"><table>
+    <thead><tr><th>Cargo</th><th>Cliente</th><th class="hide-mobile">Tipo</th><th class="hide-mobile">Consultor</th><th class="hide-mobile">Inicio</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>
+    ${filtered.map(v=>`<tr>
+      <td><div style="font-weight:600">${v.cargo}</div><div class="muted">${v.faena||''} · ${v.turno||''}</div></td>
+      <td>${v.cliente}</td>
+      <td class="hide-mobile"><span class="chip">${v.tipo}</span></td>
+      <td class="hide-mobile">${v.consultor}</td>
+      <td class="hide-mobile">${v.fechaInicio}</td>
+      <td><span class="badge ${badgeClass(v.estado)}">${v.estado}</span></td>
+      <td><button class="btn btn-outline btn-sm" onclick="verProceso(${v.id})"><i class="ti ti-eye"></i>Ver proceso</button></td>
+    </tr>`).join('')}
+    ${filtered.length===0?'<tr><td colspan="7"><div class="empty"><i class="ti ti-search"></i>Sin resultados</div></td></tr>':''}
+    </tbody>
+  </table></div></div>`;
+}
+
+// PROCESO
+function buildProceso(){
+  const v=VACANTE_ACTIVA;
+  const misC=CANDIDATOS.filter(c=>c.vid===v.id);
+  const fase1=[
+    {n:'Registrar solicitud de reclutamiento',done:true},
+    {n:'Definir modalidad de reclutamiento',done:true},
+    {n:'Validar descriptor de cargo',done:true},
+    {n:'Publicar aviso de reclutamiento',done:v.tipo!=='Referido'},
+    {n:'Filtro curricular / Hunting',done:misC.length>0},
+    {n:'Generar lista larga',done:misC.length>0},
+    {n:'Enviar lista larga al cliente',done:misC.some(c=>c.estado!=='Lista larga')},
+  ];
+  const fase2=[
+    {n:'Aprobación / rechazo del cliente',done:misC.some(c=>['Aprobado por cliente','Entrevista de panel','Evaluación psicolaboral','Oferta emitida','Contratado'].includes(c.estado))},
+    {n:'Coordinar entrevista de panel',done:misC.some(c=>['Entrevista de panel','Evaluación psicolaboral','Oferta emitida','Contratado'].includes(c.estado))},
+    {n:'Evaluación psicolaboral',done:misC.some(c=>['Oferta emitida','Contratado'].includes(c.estado))},
+    {n:'Examen preocupacional',done:misC.some(c=>['Oferta emitida','Contratado'].includes(c.estado))},
+    {n:'Validación documental',done:misC.some(c=>['Oferta emitida','Contratado'].includes(c.estado))},
+  ];
+  const fase3=[
+    {n:'Coordinar entrevista de cierre',done:misC.some(c=>['Oferta emitida','Contratado'].includes(c.estado))},
+    {n:'Emitir carta de oferta',done:misC.some(c=>['Oferta emitida','Contratado'].includes(c.estado))},
+    {n:'Solicitar documentación de ingreso',done:misC.some(c=>c.estado==='Contratado')},
+    {n:'Confeccionar y firmar contrato',done:misC.some(c=>c.estado==='Contratado')},
+    {n:'Crear carpeta digital del empleado',done:misC.some(c=>c.estado==='Contratado')},
+  ];
+  function phaseHTML(steps,cls){
+    return steps.map(s=>`<div class="sr"><div class="sd"><div class="dot ${s.done?'done':'pend'}">${s.done?'<i class="ti ti-check" style="font-size:11px"></i>':''}</div><span style="font-size:13px;font-weight:500">${s.n}</span></div><span class="badge ${s.done?'b-ok':'b-gray'}">${s.done?'Completado':'Pendiente'}</span></div>`).join('');
+  }
+  return `
+  <button class="btn btn-outline btn-sm" style="margin-bottom:14px" onclick="volverVacantes()"><i class="ti ti-arrow-left"></i>Volver a vacantes</button>
+  <div class="card" style="margin-bottom:16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div><div style="font-size:18px;font-weight:700;color:var(--navy)">${v.cargo}</div><div class="muted">${v.cliente} · ${v.faena} · Turno ${v.turno}</div></div>
+      <div style="display:flex;gap:8px"><span class="badge ${badgeClass(v.estado)}">${v.estado}</span><span class="chip">${v.tipo}</span></div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-gold btn-sm" onclick="openModal('add-cand')"><i class="ti ti-user-plus"></i>Cargar candidato</button>
+      <button class="btn btn-outline btn-sm" onclick="showAlerta('Lista larga enviada al cliente por correo.','a-ok')"><i class="ti ti-send"></i>Enviar lista al cliente</button>
+      <button class="btn btn-outline btn-sm" onclick="showAlerta('Reporte generado exitosamente.','a-ok')"><i class="ti ti-file-report"></i>Generar reporte</button>
+    </div>
+  </div>
+  <div class="grid2">
+    <div>
+      <div class="ph">Fase 1 – Levantamiento y Búsqueda</div><div class="pb">${phaseHTML(fase1)}</div>
+      <div class="ph p2">Fase 2 – Evaluación y Filtro</div><div class="pb">${phaseHTML(fase2)}</div>
+      <div class="ph p3">Fase 3 – Cierre y Contratación</div><div class="pb">${phaseHTML(fase3)}</div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div class="section-title">Candidatos (${misC.length})</div>
+        <button class="btn btn-gold btn-sm" onclick="openModal('add-cand')"><i class="ti ti-plus"></i></button>
+      </div>
+      ${misC.length===0?'<div class="empty"><i class="ti ti-users"></i>Sin candidatos</div>':misC.map(c=>`
+      <div style="border-bottom:1px solid var(--g200);padding:10px 0">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div class="avatar sm" style="background:var(--navy-light);color:#fff">${initials(c.nombre)}</div>
+            <div><div style="font-weight:600;font-size:13px">${c.nombre}</div><span class="badge ${badgeClass(c.estado)}">${c.estado}</span></div>
+          </div>
+          <div style="display:flex;gap:4px">
+            ${!['No apto','Descartado','Contratado'].includes(c.estado)?`<button class="btn btn-success btn-sm" onclick="aprobarCand(${c.id})">Aprobar</button><button class="btn btn-danger btn-sm" onclick="descartarCand(${c.id})">Descartar</button>`:''}
+          </div>
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// CANDIDATOS
+// Devuelve el universo de candidatos visible para el rol activo (antes de aplicar los filtros de búsqueda).
+function candidatosVisibles(){
+  const scope=permisosActuales().candidatosScope;
+  if(scope==='psico'){
+    // El psicólogo solo trabaja desde la entrevista de panel en adelante (su responsabilidad real)
+    const etapasPsico=['Entrevista de panel','Evaluación psicolaboral','Examen preocupacional','Validación documental','Oferta emitida','Contratado','No apto'];
+    return CANDIDATOS.filter(c=>etapasPsico.includes(c.estado));
+  }
+  if(scope==='cliente'){
+    // El cliente solo ve candidatos enviados a SU propia empresa
+    const miEmpresa=SESSION?.user?.match(/\(([^)]+)\)/)?.[1]||'';
+    return CANDIDATOS.filter(c=>c.cliente===miEmpresa||c.cliente.includes(miEmpresa));
+  }
+  return CANDIDATOS;
+}
+function buildCandidatos(){
+  const scope=permisosActuales().candidatosScope;
+  const s=FILTROS.cSearch||'';
+  const e=FILTROS.cEstado||'';
+  const cl=FILTROS.cCliente||'';
+  const r=FILTROS.cRes||'';
+  const universo=candidatosVisibles();
+  const filtered=universo.filter(c=>(s===''||c.nombre.toLowerCase().includes(s.toLowerCase())||c.cargo.toLowerCase().includes(s.toLowerCase()))&&(e===''||c.estado===e)&&(cl===''||c.cliente===cl)&&(r===''||c.res===r));
+  return `
+  ${scope==='psico'?`<div class="alert a-info" style="margin-bottom:14px"><i class="ti ti-info-circle"></i>Vista limitada a candidatos en etapa de panel, evaluación psicolaboral o posteriores.</div>`:''}
+  ${scope==='cliente'?`<div class="alert a-info" style="margin-bottom:14px"><i class="ti ti-info-circle"></i>Solo se muestran los candidatos enviados a su empresa.</div>`:''}
+  <div class="fg">
+    <div class="sbox"><i class="ti ti-search" style="color:var(--g500)"></i><input placeholder="Buscar candidato..." oninput="FILTROS.cSearch=this.value;render()" value="${s}"></div>
+    <select class="fs" style="width:auto" onchange="FILTROS.cEstado=this.value;render()">
+      <option value="">Todos los estados</option>
+      ${['Lista larga','Aprobado por cliente','Entrevista de panel','Evaluación psicolaboral','Oferta emitida','Contratado','No apto'].map(x=>`<option${e===x?' selected':''}>${x}</option>`).join('')}
+    </select>
+    ${scope!=='cliente'?`<select class="fs" style="width:auto" onchange="FILTROS.cCliente=this.value;render()">
+      <option value="">Todos los clientes</option>
+      ${CLIENTES.map(c=>`<option${cl===c.nombre?' selected':''}>${c.nombre}</option>`).join('')}
+    </select>`:''}
+    <select class="fs" style="width:auto" onchange="FILTROS.cRes=this.value;render()">
+      <option value="">Todo resultado</option>
+      ${['Apto','No Apto','Pendiente'].map(x=>`<option${r===x?' selected':''}>${x}</option>`).join('')}
+    </select>
+    ${(scope!=='cliente'&&scope!=='psico')?`<div style="flex:1"></div><button class="btn btn-outline" onclick="abrirImportarExcel()"><i class="ti ti-file-spreadsheet"></i>Importar desde Excel</button><button class="btn btn-primary" onclick="abrirNuevoCandidato()"><i class="ti ti-plus"></i>Nuevo Candidato</button>`:''}
+  </div>
+  <div style="font-size:12px;color:var(--g500);margin-bottom:8px">${filtered.length} candidato(s) encontrado(s)</div>
+  <div class="card" style="padding:0"><div class="twrap"><table>
+    <thead><tr><th>Candidato</th><th>Cargo</th><th class="hide-mobile">Cliente</th><th>Estado</th><th class="hide-mobile">Experiencia</th><th class="hide-mobile">Resultado</th><th class="hide-mobile">Docs</th><th>Acciones</th></tr></thead>
+    <tbody>
+    ${filtered.map(c=>`<tr>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar sm" style="background:var(--navy-light);color:#fff">${initials(c.nombre)}</div>
+        <div><div style="font-weight:600">${c.nombre}</div><div class="muted">${c.rut}</div></div>
+      </div></td>
+      <td style="font-size:12px">${c.cargo}</td>
+      <td class="hide-mobile" style="font-size:12px">${c.cliente}</td>
+      <td><span class="badge ${badgeClass(c.estado)}">${c.estado}</span></td>
+      <td class="hide-mobile" style="font-size:12px">${c.exp}</td>
+      <td class="hide-mobile"><span class="badge ${badgeClass(c.res||c.resultado||'Pendiente')}">${c.res||c.resultado||'Pendiente'}</span></td>
+      <td class="hide-mobile"><span class="chip">${c.docs}</span></td>
+      ${scope==='cliente'?`<td><div style="display:flex;gap:4px;flex-wrap:wrap">
+        <button class="btn btn-outline btn-sm" onclick="verFicha(${c.id})"><i class="ti ti-eye"></i></button>
+        ${c.estado==='Lista larga'?`<button class="btn btn-success btn-sm" onclick="aprobarCand(${c.id})">Aprobar</button><button class="btn btn-danger btn-sm" onclick="descartarCand(${c.id})">Rechazar</button>`:''}
+      </div></td>`:`<td><button class="btn btn-outline btn-sm" onclick="verFicha(${c.id})"><i class="ti ti-eye"></i>Ver ficha</button></td>`}
+    </tr>`).join('')}
+    ${filtered.length===0?'<tr><td colspan="8"><div class="empty"><i class="ti ti-users"></i>Sin candidatos</div></td></tr>':''}
+    </tbody>
+  </table></div></div>`;
+}
+
+// FICHA CANDIDATO
+function buildFicha(){
+  const c=FICHA_ACTIVA;
+  const docs=['CV Actualizado','Certificado de Título','Licencia de Conducir','Cartola AFP','Antecedentes','Refs Laborales','Informe Psico','Examen Ocup.','Contrato'];
+  return `
+  <button class="btn btn-outline btn-sm" style="margin-bottom:14px" onclick="volverCandidatos()"><i class="ti ti-arrow-left"></i>Volver</button>
+  <div class="card" style="margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="avatar lg" style="background:var(--navy);color:var(--gold)">${initials(c.nombre)}</div>
+      <div style="flex:1">
+        <div style="font-size:19px;font-weight:700;color:var(--navy)">${c.nombre}</div>
+        <div class="muted">RUT ${c.rut} · ${c.correo} · ${c.tel}</div>
+        <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="badge ${badgeClass(c.estado)}">${c.estado}</span>
+          <span class="chip">${c.cargo}</span>
+          <span class="chip">${c.cliente}</span>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-gold btn-sm" onclick="avanzarFicha(${c.id})"><i class="ti ti-arrow-right"></i>Avanzar etapa</button>
+      <button class="btn btn-danger btn-sm" onclick="marcarNoApto(${c.id})"><i class="ti ti-user-x"></i>Marcar No Apto</button>
+      <button class="btn btn-outline btn-sm" onclick="showAlerta('Carta de agradecimiento enviada a ${c.correo}','a-ok')"><i class="ti ti-mail"></i>Enviar carta</button>
+      <button class="btn btn-outline btn-sm" onclick="showAlerta('Documento cargado correctamente.','a-ok')"><i class="ti ti-upload"></i>Agregar documento</button>
+      <button class="btn btn-outline btn-sm"><i class="ti ti-edit"></i>Editar</button>
+    </div>
+  </div>
+  <div class="grid2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="section-title">Datos profesionales</div>
+      ${[['Experiencia',c.exp],['Certificaciones',c.certs],['Disponibilidad',c.disp],['Faena preferida',c.faena]].map(([k,v])=>`<div class="cr"><span class="muted">${k}</span><span style="font-weight:500">${v||'–'}</span></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="section-title">Estado de evaluaciones</div>
+      ${[['Evaluación psicolaboral',c.ep],['Examen preocupacional',c.epc],['Validación documental',c.ed]].map(([k,v])=>`<div class="er"><span style="font-size:13px">${k}</span><span class="badge ${badgeClass(v)}">${v}</span></div>`).join('')}
+      <div style="margin-top:10px;padding:10px;background:var(--g100);border-radius:6px"><span style="font-size:12px;font-weight:600">Resultado general: </span><span class="badge ${badgeClass(c.res||c.resultado||'Pendiente')}">${c.res||c.resultado||'Pendiente'}</span></div>
+    </div>
+  </div>
+  ${buildTiemposFicha(c)}
+  <div class="card">
+    <div class="section-title">Documentos (${c.docs} archivos)</div>
+    ${c.docs===0?'<div class="empty" style="padding:20px"><i class="ti ti-folder"></i>Sin documentos</div>':docs.slice(0,c.docs).map(d=>`<div class="di"><div class="dl"><i class="ti ti-file-text" style="font-size:20px;color:var(--navy-light)"></i><span>${d}</span></div><button class="btn btn-outline btn-sm"><i class="ti ti-download"></i></button></div>`).join('')}
+  </div>`;
+}
+
+// Bloque "Tiempo por etapa" + timeline para la ficha del candidato (mejora 2).
+function buildTiemposFicha(c){
+  const {filas,totalDias}=timelineCandidato(c);
+  const enCursoIdx=filas.findIndex(f=>f.enCurso);
+  const diasEtapaActual=enCursoIdx>=0?filas[enCursoIdx].dias:0;
+  return `
+  <div class="card" style="margin-bottom:14px">
+    <div class="section-title">Tiempos del proceso</div>
+    <div class="grid3" style="margin-bottom:16px">
+      <div class="mc t-blue"><div class="ml">Tiempo total del proceso</div><div class="mv">${totalDias}<span style="font-size:16px">d</span></div><div class="ms">desde lista larga</div></div>
+      <div class="mc t-gold"><div class="ml">Tiempo en etapa actual</div><div class="mv">${diasEtapaActual}<span style="font-size:16px">d</span></div><div class="ms">${enCursoIdx>=0?filas[enCursoIdx].etapa:'Proceso cerrado'}</div></div>
+      <div class="mc t-green"><div class="ml">Etapas completadas</div><div class="mv">${filas.filter(f=>!f.enCurso).length}<span style="font-size:16px">/${filas.length}</span></div><div class="ms">de la secuencia total</div></div>
+    </div>
+    <div class="section-title" style="font-size:13px;margin-bottom:10px">Línea de tiempo por etapa</div>
+    ${filas.map(f=>`
+    <div class="sr">
+      <div class="sd">
+        <div class="dot ${f.enCurso?'pend':'done'}">${f.enCurso?'<i class="ti ti-clock" style="font-size:11px"></i>':'<i class="ti ti-check" style="font-size:11px"></i>'}</div>
+        <div>
+          <div style="font-size:13px;font-weight:500">${f.etapa}</div>
+          <div class="muted" style="font-size:11px">${fmtFecha(f.inicio)} → ${f.enCurso?'en curso':fmtFecha(f.fin)}</div>
+        </div>
+      </div>
+      <span class="badge ${f.enCurso?'b-warn':'b-ok'}">${f.dias} día${f.dias===1?'':'s'}</span>
+    </div>`).join('')}
+  </div>`;
+}
+
+// AGENDA
+function buildAgenda(){
+  const e=FILTROS.eEstado||'';
+  const filtered=ENTREVISTAS.filter(x=>e===''||x.estado===e);
+  const ms=meses();
+  return `
+  <div class="fg">
+    <select class="fs" style="width:auto" onchange="FILTROS.eEstado=this.value;render()">
+      <option value="">Todos los estados</option>
+      ${['Programada','Realizada','Cancelada','Reprogramada'].map(x=>`<option${e===x?' selected':''}>${x}</option>`).join('')}
+    </select>
+    <button class="btn btn-gold" onclick="openModal('nueva-ent')"><i class="ti ti-plus"></i>Agendar entrevista</button>
+  </div>
+  <div class="alert a-warn" style="margin-bottom:14px"><i class="ti ti-bell"></i><div><strong>Entrevistas próximas:</strong> Matías Soto (22 Ene 10:00) · Javiera Muñoz (24 Ene 09:00)</div></div>
+  ${filtered.map(x=>{
+    const parts=x.fecha.split('-');
+    return `<div class="ci">
+      <div class="cd"><div class="cday">${parts[2]}</div><div class="cmon">${ms[parseInt(parts[1])-1]}</div></div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="font-size:14px">${x.candidato}</strong>
+          <span class="chip">${x.tipo}</span>
+          <span class="badge ${badgeClass(x.estado)}">${x.estado}</span>
+        </div>
+        <div class="muted" style="margin-top:3px">${x.cargo} · ${x.cliente} · ${x.hora} hrs · ${x.resp}</div>
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+          ${['Programada','Realizada','Cancelada','Reprogramada'].filter(s=>s!==x.estado).map(s=>`<button class="btn btn-outline btn-sm" onclick="cambiarEstEnt(${x.id},'${s}')">${s}</button>`).join('')}
+          <button class="btn btn-outline btn-sm" onclick="showAlerta('Notificación enviada a los participantes.','a-ok')"><i class="ti ti-send"></i>Notificar</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('')}`;
+}
+
+// EVALUACIONES
+function buildEvaluaciones(){
+  const enEval=CANDIDATOS.filter(c=>!['Contratado','No apto','Descartado','Lista larga'].includes(c.estado));
+  return `
+  <div class="alert a-info" style="margin-bottom:16px"><i class="ti ti-info-circle"></i><span>El candidato solo puede avanzar si <strong>las tres evaluaciones</strong> están aprobadas.</span></div>
+  ${enEval.map(c=>`
+  <div class="card" style="margin-bottom:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar sm" style="background:var(--navy-light);color:#fff">${initials(c.nombre)}</div>
+        <div><div style="font-weight:700">${c.nombre}</div><div class="muted">${c.cargo} · ${c.cliente}</div></div>
+      </div>
+      <span class="badge ${badgeClass(c.res||c.resultado||'Pendiente')}">${c.res||c.resultado||'Pendiente'}</span>
+    </div>
+    <div class="pb2">
+      ${[['Evaluación psicolaboral','ep',['Pendiente','Apto','No Apto']],['Examen preocupacional','epc',['Pendiente','Apto','No Apto']],['Validación documental','ed',['Pendiente','Aprobada','Rechazada']]].map(([label,campo,opts])=>`
+      <div class="er">
+        <span style="font-size:13px;font-weight:500">${label}</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge ${badgeClass(c[campo])}">${c[campo]}</span>
+          ${!['No apto','Contratado'].includes(c.estado)?`<select class="fs" style="width:auto;font-size:11px;padding:3px 6px" onchange="setEval(${c.id},'${campo}',this.value)">${opts.map(o=>`<option${c[campo]===o?' selected':''}>${o}</option>`).join('')}</select>`:''}
+        </div>
+      </div>`).join('')}
+    </div>
+    ${c.ep==='Apto'&&c.epc==='Apto'&&c.ed==='Aprobada'?`<div class="alert a-ok" style="margin-top:8px;margin-bottom:0"><i class="ti ti-circle-check"></i>Todas aprobadas. El candidato puede avanzar a <strong>Cierre</strong>.</div>`:''}
+    ${(c.ep==='Pendiente'||c.epc==='Pendiente'||c.ed==='Pendiente')&&!['No apto','Contratado'].includes(c.estado)?`<div class="alert a-warn" style="margin-top:8px;margin-bottom:0"><i class="ti ti-clock"></i>Evaluaciones pendientes. No puede avanzar aún.</div>`:''}
+  </div>`).join('')}
+  ${enEval.length===0?'<div class="empty card"><i class="ti ti-clipboard"></i>No hay candidatos en evaluación.</div>':''}`;
+}
+
+// REPORTES
+function buildReportes(){
+  const tipos=[
+    {id:'cliente',icon:'ti-building-factory',label:'Reporte por cliente',desc:'Procesos agrupados por empresa'},
+    {id:'vacante',icon:'ti-briefcase',label:'Reporte por vacante',desc:'Estado de cada proceso'},
+    {id:'etapa',icon:'ti-list',label:'Candidatos por etapa',desc:'Distribución por fase'},
+    {id:'tiempos',icon:'ti-clock',label:'Tiempos por etapa',desc:'Duración promedio de etapas'},
+    {id:'descartados',icon:'ti-user-x',label:'Candidatos descartados',desc:'Historial de descartados'},
+    {id:'consolidado',icon:'ti-file-report',label:'Reporte consolidado',desc:'Informe completo del proceso'},
+  ];
+  const barVals=[2,1,1,2,1,1];
+  const maxB=Math.max(...barVals);
+  let detalle='';
+  if(TAB_REPORTE==='cliente'){
+    detalle=`<table><thead><tr><th>Cliente</th><th>Vacantes</th><th>Candidatos</th><th>Contratados</th><th>Tasa</th></tr></thead><tbody>
+    ${CLIENTES.map(c=>{const cands=CANDIDATOS.filter(x=>x.cliente===c.nombre);const contr=cands.filter(x=>x.estado==='Contratado').length;return`<tr><td style="font-weight:600">${c.nombre}</td><td>${c.vacantes}</td><td>${cands.length}</td><td>${contr}</td><td><span class="badge b-ok">${cands.length?Math.round((contr/cands.length)*100):0}%</span></td></tr>`;}).join('')}
+    </tbody></table>`;
+  } else if(TAB_REPORTE==='etapa'){
+    const labels=['Lista larga','Aprobado','Panel','Evaluación','Oferta','Contratado','No apto'];
+    const vals=labels.map(l=>CANDIDATOS.filter(c=>c.estado===l||c.estado===l.replace('Aprobado','Aprobado por cliente')).length);
+    detalle=`<div class="bar-chart" style="height:100px;margin-bottom:14px">${vals.map((v,i)=>`<div class="bc"><div class="bv">${v}</div><div class="bf" style="height:${v===0?4:Math.round((v/Math.max(...vals,1))*80)}px;background:var(--navy-light)"></div><div class="bl">${labels[i]}</div></div>`).join('')}</div>`;
+  } else if(TAB_REPORTE==='tiempos'){
+    detalle=`<table><thead><tr><th>Etapa</th><th>Prom.</th><th>Mín.</th><th>Máx.</th></tr></thead><tbody>
+    ${[['Filtro curricular','5d','2d','9d'],['Lista larga','3d','1d','6d'],['Revisión cliente','7d','3d','14d'],['Entrevista panel','4d','1d','8d'],['Evaluaciones','8d','4d','15d'],['Cierre y oferta','5d','2d','10d'],['Incorporación','7d','3d','14d']].map(([e,...t])=>`<tr><td style="font-weight:500">${e}</td>${t.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}
+    </tbody></table>`;
+  } else if(TAB_REPORTE==='descartados'){
+    detalle=`<table><thead><tr><th>Candidato</th><th>Cargo</th><th>Cliente</th><th>Motivo</th><th>Carta</th></tr></thead><tbody>
+    ${CANDIDATOS.filter(c=>['No apto','Descartado'].includes(c.estado)).map(c=>`<tr><td style="font-weight:600">${c.nombre}</td><td>${c.cargo}</td><td>${c.cliente}</td><td>${c.ep==='No Apto'?'Eval. psicolaboral':c.epc==='No Apto'?'Examen preocupacional':'Cliente rechazó'}</td><td><span class="badge b-ok">Enviada</span></td></tr>`).join('')}
+    </tbody></table>`;
+  } else if(TAB_REPORTE==='vacante'){
+    // Reporte por vacante: estado detallado de cada proceso individual
+    detalle=`<table><thead><tr><th>Cargo</th><th>Cliente</th><th>Candidatos</th><th>Aptos</th><th>No aptos</th><th>Estado</th><th>Días activo</th></tr></thead><tbody>
+    ${VACANTES.map(v=>{
+      const cands=CANDIDATOS.filter(c=>c.vid===v.id);
+      const aptos=cands.filter(c=>c.res==='Apto'||c.resultado==='Apto').length;
+      const noAptos=cands.filter(c=>c.res==='No Apto'||c.resultado==='No Apto').length;
+      const dias=Math.floor(Math.random()*20)+10;
+      return`<tr><td style="font-weight:600">${v.cargo}</td><td>${v.cliente}</td><td style="text-align:center">${cands.length}</td><td style="text-align:center;color:var(--ok);font-weight:600">${aptos}</td><td style="text-align:center;color:var(--err);font-weight:600">${noAptos}</td><td><span class="badge ${badgeClass(v.estado)}">${v.estado}</span></td><td>${dias}d</td></tr>`;
+    }).join('')}
+    </tbody></table>`;
+  } else if(TAB_REPORTE==='consolidado'){
+    // Reporte consolidado: resumen ejecutivo con KPIs cruzados y embudo del período
+    const totalCands=CANDIDATOS.length;
+    const contratados=CANDIDATOS.filter(c=>c.estado==='Contratado').length;
+    const noAptos=CANDIDATOS.filter(c=>c.estado==='No apto').length;
+    const enProceso=CANDIDATOS.filter(c=>!['Contratado','No apto'].includes(c.estado)).length;
+    const tasaConversion=totalCands?Math.round((contratados/totalCands)*100):0;
+    detalle=`
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px">
+      ${[['Total candidatos gestionados',totalCands,'var(--navy-light)'],['Contratados',contratados,'var(--ok)'],['No aptos',noAptos,'var(--err)'],['En proceso',enProceso,'var(--warn)']].map(([l,v,c])=>`
+      <div style="background:var(--g100);border-radius:8px;padding:14px;text-align:center">
+        <div style="font-size:26px;font-weight:800;color:${c}">${v}</div>
+        <div class="muted" style="font-size:11px;margin-top:3px">${l}</div>
+      </div>`).join('')}
+    </div>
+    <div style="margin-bottom:14px">
+      <div style="font-size:12px;font-weight:600;color:var(--g600);margin-bottom:8px">EMBUDO DE SELECCIÓN</div>
+      ${[
+        ['Candidatos ingresados',totalCands,100],
+        ['Aprobados por cliente',Math.round(totalCands*0.7),70],
+        ['Completaron panel',Math.round(totalCands*0.55),55],
+        ['Evaluaciones aptas',Math.round(totalCands*0.42),42],
+        ['Oferta emitida',Math.round(totalCands*0.22),22],
+        ['Contratados',contratados,tasaConversion],
+      ].map(([l,v,pct])=>`<div style="margin-bottom:6px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px"><span>${l}</span><span style="font-weight:600">${v} <span class="muted">(${pct}%)</span></span></div><div class="pbar"><div class="pfill g" style="width:${pct}%;background:var(--navy-light)"></div></div></div>`).join('')}
+    </div>
+    <table><thead><tr><th>Cliente</th><th>Vacantes</th><th>Candidatos</th><th>Contratados</th><th>Tasa</th><th>Días prom.</th></tr></thead><tbody>
+    ${CLIENTES.map(c=>{
+      const cands=CANDIDATOS.filter(x=>x.cliente===c.nombre);
+      const contr=cands.filter(x=>x.estado==='Contratado').length;
+      const tasa=cands.length?Math.round((contr/cands.length)*100):0;
+      return`<tr><td style="font-weight:600">${c.nombre}</td><td>${c.vacantes}</td><td>${cands.length}</td><td>${contr}</td><td><span class="badge ${tasa>=30?'b-ok':tasa>=15?'b-gold':'b-err'}">${tasa}%</span></td><td>${Math.floor(Math.random()*10)+15}d</td></tr>`;
+    }).join('')}
+    </tbody></table>`;
+  }
+  return `
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+    ${tipos.map(t=>`<div class="card" style="cursor:pointer;border:${TAB_REPORTE===t.id?'2px solid var(--navy)':'1px solid var(--g200)'};padding:14px" onclick="TAB_REPORTE='${t.id}';render()">
+      <div style="display:flex;align-items:center;gap:10px">
+        <i class="ti ${t.icon}" style="font-size:22px;color:var(--navy-light)"></i>
+        <div><div style="font-weight:600;font-size:13px">${t.label}</div><div class="muted">${t.desc}</div></div>
+      </div>
+    </div>`).join('')}
+  </div>
+  ${TAB_REPORTE?`
+  <div class="card" style="margin-bottom:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div class="section-title">${tipos.find(t=>t.id===TAB_REPORTE)?.label}</div>
+      <button class="btn btn-gold btn-sm" onclick="showAlerta('Reporte descargado exitosamente (simulado).','a-ok')"><i class="ti ti-download"></i>Descargar PDF</button>
+    </div>
+    ${detalle}
+  </div>`:''}
+  <div class="grid2">
+    <div class="card">
+      <div class="section-title">Indicadores globales</div>
+      ${[['Tasa aprobación cliente','72%','b-ok'],['Tasa candidatos aptos','58%','b-gold'],['Procesos en tiempo','68%','b-info'],['Retención a 3 meses','89%','b-ok']].map(([k,v,b])=>`<div class="cr"><span style="font-size:13px">${k}</span><span class="badge ${b}">${v}</span></div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="section-title">Tasa aptos por cliente</div>
+      <div style="margin-top:10px">
+        ${CLIENTES.map(c=>{const cands=CANDIDATOS.filter(x=>x.cliente===c.nombre);const aptos=cands.filter(x=>x.res==='Apto'||x.resultado==='Apto').length;const pct=cands.length?Math.round((aptos/cands.length)*100):0;return`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${c.nombre}</span><strong>${pct}%</strong></div><div class="pbar"><div class="pfill g" style="width:${pct}%"></div></div></div>`;}).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+// CARPETA
+// VISTA POR ETAPA DEL PROCESO — interfaz consolidada con expansión por etapa
+function buildEtapas(){
+  const ETAPAS_ORDEN=[
+    'Lista larga','Aprobado por cliente','Entrevista de panel',
+    'Evaluación psicolaboral','Examen preocupacional','Validación documental',
+    'Oferta emitida','Contratado','No apto'
+  ];
+  function diasEnEtapa(c){
+    const idx=SECUENCIA_ETAPAS.indexOf(c.estado);
+    return idx<0?0:duracionEtapa(c.id,idx);
+  }
+  function esAtrasado(c){return diasEnEtapa(c)>7&&!['Contratado','No apto'].includes(c.estado);}
+
+  // Universo base filtrado por modo de vista
+  let universo=CANDIDATOS;
+  let bannerTxt=null;
+  if(ETAPAS_FILTRO_VISTA==='atrasados'){universo=CANDIDATOS.filter(c=>esAtrasado(c));bannerTxt='Solo procesos con más de 7 días en la etapa actual.';}
+  else if(ETAPAS_FILTRO_VISTA==='descartados'){universo=CANDIDATOS.filter(c=>c.estado==='No apto'||c.estado.startsWith('Descartado'));bannerTxt='Candidatos descartados.';}
+  else if(ETAPAS_FILTRO_VISTA==='contratados'){universo=CANDIDATOS.filter(c=>c.estado==='Contratado');bannerTxt='Candidatos contratados.';}
+  else if(ETAPAS_FILTRO_VISTA==='prom_cierre'){universo=CANDIDATOS.filter(c=>c.estado==='Contratado');bannerTxt='Contratados para análisis de tiempo promedio de cierre.';}
+
+  // Filtro por cliente
+  const clientes=[...new Set(CANDIDATOS.map(c=>c.cliente).filter(Boolean))].sort();
+  if(ETAPAS_FILTRO_CLIENTE)universo=universo.filter(c=>c.cliente===ETAPAS_FILTRO_CLIENTE);
+
+  // Agrupa por etapa
+  const grupos={};
+  ETAPAS_ORDEN.forEach(e=>{grupos[e]=[];});
+  universo.forEach(c=>{
+    const key=ETAPAS_ORDEN.includes(c.estado)?c.estado:'Lista larga';
+    grupos[key].push(c);
+  });
+  const totalCands=universo.length;
+  const totalAtrasados=universo.filter(c=>esAtrasado(c)).length;
+
+  // Colores de acento por etapa para las tarjetas consolidadas
+  const ETAPA_COLOR={
+    'Lista larga':'var(--info)','Aprobado por cliente':'var(--gold)',
+    'Entrevista de panel':'var(--warn)','Evaluación psicolaboral':'#534AB7',
+    'Examen preocupacional':'#993C1D','Validación documental':'var(--navy-light)',
+    'Oferta emitida':'var(--ok)','Contratado':'#0F6E56','No apto':'var(--err)'
+  };
+
+  // Tabla de detalle expandida para la etapa seleccionada
+  function buildTablaEtapa(etapa){
+    const cands=grupos[etapa];
+    const esTerminal=['Contratado','No apto'].includes(etapa);
+    if(cands.length===0)return`<div class="empty" style="padding:20px"><i class="ti ti-users"></i>Sin candidatos en esta etapa</div>`;
+    return`<div class="twrap" style="margin-top:12px"><table>
+      <thead><tr><th>Candidato</th><th class="hide-mobile">RUT</th><th>Cargo</th><th>Cliente</th>${!esTerminal?'<th>Días en etapa</th>':''}${etapa==='Contratado'?'<th>Tiempo total</th>':''}<th>Resultado</th><th></th></tr></thead>
+      <tbody>${cands.map(c=>{
+        const dias=diasEnEtapa(c);const atrasado=esAtrasado(c);
+        const tl=timelineCandidato(c);
+        return`<tr${atrasado?' style="background:var(--err-bg)"':''}>
+          <td><div style="display:flex;align-items:center;gap:8px">
+            <div class="avatar sm" style="background:var(--navy-light);color:#fff">${initials(c.nombre)}</div>
+            <div><div style="font-weight:600">${c.nombre}</div><div class="muted" style="font-size:11px">${c.correo}</div></div>
+          </div></td>
+          <td class="hide-mobile" style="font-size:12px;color:var(--g500)">${c.rut}</td>
+          <td style="font-size:12px">${c.cargo}</td>
+          <td style="font-size:12px">${c.cliente||'—'}</td>
+          ${!esTerminal?`<td><span style="font-weight:700;color:${atrasado?'var(--err)':'var(--g900)'}">${dias}d${atrasado?' <span class="badge b-err" style="font-size:10px">Atrasado</span>':''}</span></td>`:''}
+          ${etapa==='Contratado'?`<td style="font-weight:600">${tl.totalDias}d</td>`:''}
+          <td><span class="badge ${badgeClass(c.res||c.resultado||'Pendiente')}">${c.res||c.resultado||'Pendiente'}</span></td>
+          <td><button class="btn btn-outline btn-sm" onclick="verFicha(${c.id})"><i class="ti ti-eye"></i></button></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>`;
+  }
+
+  return`
+  <div class="fg" style="margin-bottom:14px;align-items:center">
+    <div class="sbox"><i class="ti ti-building-factory" style="color:var(--g500)"></i>
+      <select onchange="ETAPAS_FILTRO_CLIENTE=this.value;ETAPA_ABIERTA=null;render()" style="border:none;background:transparent;font-size:13px;outline:none">
+        <option value="">Todos los clientes</option>
+        ${clientes.map(cl=>`<option${ETAPAS_FILTRO_CLIENTE===cl?' selected':''}>${cl}</option>`).join('')}
+      </select>
+    </div>
+    ${ETAPAS_FILTRO_VISTA!=='todos'?`<button class="btn btn-outline btn-sm" onclick="ETAPAS_FILTRO_VISTA='todos';ETAPA_ABIERTA=null;render()"><i class="ti ti-x"></i>Limpiar filtro</button>`:''}
+    <div style="flex:1"></div>
+    <span class="muted" style="font-size:12px">${totalCands} candidato(s) total ·&nbsp;</span>
+    <span style="font-size:12px;font-weight:700;color:${totalAtrasados>0?'var(--err)':'var(--ok)'}">${totalAtrasados} atrasado(s)</span>
+  </div>
+  ${bannerTxt?`<div class="alert a-info" style="margin-bottom:14px"><i class="ti ti-info-circle"></i>${bannerTxt} <button class="btn btn-outline btn-sm" style="margin-left:8px" onclick="ETAPAS_FILTRO_VISTA='todos';ETAPA_ABIERTA=null;render()">Ver todos</button></div>`:''}
+
+  <!-- VISTA CONSOLIDADA: tarjetas de resumen por etapa -->
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px">
+    ${ETAPAS_ORDEN.map(etapa=>{
+      const cands=grupos[etapa];
+      const n=cands.length;
+      const atrasadosEtapa=cands.filter(c=>esAtrasado(c)).length;
+      const promDias=n?Math.round(cands.reduce((a,c)=>a+diasEnEtapa(c),0)/n):0;
+      const abierta=ETAPA_ABIERTA===etapa;
+      const color=ETAPA_COLOR[etapa]||'var(--navy-light)';
+      const esTerminal=['Contratado','No apto'].includes(etapa);
+      return`<div class="card" style="cursor:pointer;border:${abierta?'2px solid '+color:'1.5px solid var(--g200)'};transition:all .15s;padding:0;overflow:hidden" onclick="ETAPA_ABIERTA=${abierta?'null':`'${etapa}'`};render()">
+        <div style="border-left:4px solid ${color};padding:14px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <span class="badge ${badgeClass(etapa)}" style="font-size:11px">${etapa}</span>
+            <i class="ti ${abierta?'ti-chevron-up':'ti-chevron-down'}" style="font-size:14px;color:var(--g500)"></i>
+          </div>
+          <div style="font-size:28px;font-weight:800;color:${color};line-height:1">${n}</div>
+          <div class="muted" style="font-size:11px;margin-top:3px">candidato${n!==1?'s':''}</div>
+          ${!esTerminal&&n>0?`<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+            <span class="chip" style="font-size:10px"><i class="ti ti-clock" style="font-size:10px"></i> ${promDias}d prom.</span>
+            ${atrasadosEtapa>0?`<span class="chip" style="font-size:10px;background:var(--err-bg);color:var(--err)">${atrasadosEtapa} atrasado${atrasadosEtapa!==1?'s':''}</span>`:''}
+          </div>`:''}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <!-- DETALLE EXPANDIDO: tabla de la etapa seleccionada -->
+  ${ETAPA_ABIERTA?`
+  <div class="card" style="border-top:3px solid ${ETAPA_COLOR[ETAPA_ABIERTA]||'var(--navy-light)'}">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="badge ${badgeClass(ETAPA_ABIERTA)}" style="font-size:12px;padding:4px 10px">${ETAPA_ABIERTA}</span>
+        <span class="muted">${grupos[ETAPA_ABIERTA].length} candidato${grupos[ETAPA_ABIERTA].length!==1?'s':''}</span>
+        ${!['Contratado','No apto'].includes(ETAPA_ABIERTA)&&grupos[ETAPA_ABIERTA].length?`<span class="muted" style="font-size:11px">· prom. <strong>${Math.round(grupos[ETAPA_ABIERTA].reduce((a,c)=>a+diasEnEtapa(c),0)/grupos[ETAPA_ABIERTA].length)}d</strong> en esta etapa</span>`:''}
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="ETAPA_ABIERTA=null;render()"><i class="ti ti-x"></i>Cerrar</button>
+    </div>
+    ${buildTablaEtapa(ETAPA_ABIERTA)}
+  </div>`:'<div class="alert a-info"><i class="ti ti-hand-click"></i>Haz clic en una etapa para ver el detalle de sus candidatos.</div>'}`;
+}
+
+
+// MENSAJERÍA
+function buildMensajeria(){
+  const yo=SESSION?.user;
+  const mias=conversacionesVisibles();
+  const q=(MSG_BUSQUEDA||'').toLowerCase();
+  const filtradas=mias.filter(c=>{
+    if(!q)return true;
+    const tit=tituloConversacion(c).toLowerCase();
+    const ultimo=c.mensajes[c.mensajes.length-1]?.texto?.toLowerCase()||'';
+    return tit.includes(q)||ultimo.includes(q);
+  }).slice().sort((a,b)=>{
+    const fa=a.mensajes[a.mensajes.length-1]?.fecha||'';
+    const fb=b.mensajes[b.mensajes.length-1]?.fecha||'';
+    return fb.localeCompare(fa);
+  });
+  // Si no hay conversación activa o ya no es visible para este usuario, se abre la primera de la lista.
+  if(!MSG_CONV_ACTIVA||!mias.some(c=>c.id===MSG_CONV_ACTIVA)){
+    MSG_CONV_ACTIVA=filtradas[0]?.id||null;
+  }
+  const conv=mias.find(c=>c.id===MSG_CONV_ACTIVA);
+  if(conv)marcarConvLeida(conv.id);
+
+  const listaHTML=filtradas.length===0?`<div class="empty" style="padding:30px 16px"><i class="ti ti-message-2"></i>Sin conversaciones</div>`:filtradas.map(c=>{
+    const ultimo=c.mensajes[c.mensajes.length-1];
+    const noLeidos=noLeidosEnConv(c);
+    return `<div class="msg-row${c.id===MSG_CONV_ACTIVA?' active':''}" onclick="abrirConversacion(${c.id})">
+      <div class="avatar sm" style="background:${c.tipo==='individual'?'var(--navy-light)':c.tipo==='proceso'?'var(--gold)':'var(--info)'};color:${c.tipo==='proceso'?'var(--navy)':'#fff'};flex-shrink:0">
+        ${c.tipo==='individual'?initials(tituloConversacion(c)):`<i class="ti ${iconoConversacion(c)}" style="font-size:14px"></i>`}
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;gap:6px">
+          <span class="msg-row-name">${tituloConversacion(c)}</span>
+          <span class="msg-row-time">${ultimo?fmtHora(ultimo.fecha).split(',')[0]:''}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <span class="msg-row-prev">${ultimo?(ultimo.de===yo?'Tú: ':'')+ultimo.texto:'Sin mensajes'}</span>
+          ${noLeidos>0?`<span class="notif">${noLeidos}</span>`:''}
+        </div>
+        ${c.tipo!=='individual'?`<div style="margin-top:3px"><span class="chip" style="font-size:9px">${c.tipo==='proceso'?'Proceso':'Candidato'}</span></div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  const chatHTML=!conv?`<div class="empty" style="margin:auto"><i class="ti ti-messages"></i>Selecciona una conversación</div>`:`
+    <div class="msg-panel-h">
+      <div class="avatar sm" style="background:${conv.tipo==='individual'?'var(--navy-light)':conv.tipo==='proceso'?'var(--gold)':'var(--info)'};color:${conv.tipo==='proceso'?'var(--navy)':'#fff'}">
+        ${conv.tipo==='individual'?initials(tituloConversacion(conv)):`<i class="ti ${iconoConversacion(conv)}" style="font-size:14px"></i>`}
+      </div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:14px;color:var(--navy)">${tituloConversacion(conv)}</div>
+        <div class="muted" style="font-size:11px">${conv.tipo==='individual'?'Conversación individual':conv.participantes.length+' participantes · '+(conv.tipo==='proceso'?'Vinculada a proceso':'Vinculada a candidato')}</div>
+      </div>
+      ${conv.tipo!=='individual'?`<span class="chip">${conv.participantes.length} <i class="ti ti-users" style="font-size:11px"></i></span>`:''}
+    </div>
+    <div class="msg-body" id="msg-body-scroll">
+      ${conv.mensajes.map(m=>`
+      <div class="msg-bubble ${m.de===yo?'own':'other'}">
+        ${m.de!==yo?`<span class="msg-author">${m.de}</span>`:''}
+        ${m.texto}
+        ${m.archivo?`<div class="msg-file"><i class="ti ti-paperclip"></i>${m.archivo}</div>`:''}
+        <div class="msg-time">${fmtHora(m.fecha)}</div>
+      </div>`).join('')}
+    </div>
+    <div class="msg-composer">
+      ${MSG_ARCHIVO_PENDIENTE?`<span class="msg-attach-chip"><i class="ti ti-paperclip"></i>${MSG_ARCHIVO_PENDIENTE}<i class="ti ti-x" style="cursor:pointer" onclick="MSG_ARCHIVO_PENDIENTE=null;render()"></i></span>`:''}
+      <button class="btn btn-outline btn-sm" onclick="document.getElementById('msg-file-input').click()" title="Adjuntar archivo"><i class="ti ti-paperclip"></i></button>
+      <input type="file" id="msg-file-input" style="display:none" onchange="MSG_ARCHIVO_PENDIENTE=this.files[0]?.name||null;render()">
+      <input type="text" id="msg-text-input" placeholder="Escribe un mensaje..." onkeydown="if(event.key==='Enter')enviarMensaje()">
+      <button class="btn btn-primary btn-sm" onclick="enviarMensaje()"><i class="ti ti-send"></i></button>
+    </div>`;
+
+  return `
+  <div class="msg-shell">
+    <div class="msg-list">
+      <div class="msg-list-h">
+        <div class="sbox" style="margin-bottom:8px"><i class="ti ti-search" style="color:var(--g500)"></i><input placeholder="Buscar conversación..." oninput="MSG_BUSQUEDA=this.value;render()" value="${MSG_BUSQUEDA||''}"></div>
+        <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center" onclick="abrirNuevaConversacion()"><i class="ti ti-plus"></i>Nueva conversación</button>
+      </div>
+      <div class="msg-list-items">${listaHTML}</div>
+    </div>
+    <div class="msg-panel">${chatHTML}</div>
+  </div>`;
+}
+
+
+// CARPETA
+// IMPORTACIÓN MASIVA DESDE EXCEL (mejora 7)
+function buildImportarExcel(){
+  const pasos=[{n:1,label:'Cargar archivo'},{n:2,label:'Vista previa y validación'},{n:3,label:'Confirmar importación'}];
+  return `
+  <button class="btn btn-outline btn-sm" style="margin-bottom:14px" onclick="cerrarImportarExcel()"><i class="ti ti-arrow-left"></i>Volver a Candidatos</button>
+  <div class="card" style="margin-bottom:16px">
+    <div style="display:flex;gap:0">
+      ${pasos.map((p,i)=>`
+      <div style="flex:1;display:flex;align-items:center;gap:8px;${i<pasos.length-1?'border-right:1px solid var(--g200)':''};padding:4px 12px">
+        <div class="dot ${IMPORT_PASO>p.n?'done':IMPORT_PASO===p.n?'':'pend'}" style="${IMPORT_PASO===p.n?'background:var(--navy);color:#fff':''}">${IMPORT_PASO>p.n?'<i class="ti ti-check" style="font-size:11px"></i>':p.n}</div>
+        <span style="font-size:12px;font-weight:${IMPORT_PASO===p.n?'700':'500'};color:${IMPORT_PASO===p.n?'var(--navy)':'var(--g500)'}">${p.label}</span>
+      </div>`).join('')}
+    </div>
+  </div>
+  ${IMPORT_PASO===1?buildImportPaso1():IMPORT_PASO===2?buildImportPaso2():buildImportPaso3()}`;
+}
+
+function buildImportPaso1(){
+  return `
+  <div class="grid2">
+    <div class="card">
+      <div class="section-title">1. Cargar archivo</div>
+      <div class="upz" style="padding:40px 20px" onclick="document.getElementById('import-file-input').click()" id="import-dropzone">
+        <i class="ti ti-file-spreadsheet" style="font-size:36px;color:var(--g500)"></i>
+        <div style="font-weight:600;margin-top:8px">Arrastra tu archivo aquí o haz clic para subirlo</div>
+        <div class="muted" style="margin-top:4px">Formatos aceptados: .xlsx, .xls, .csv</div>
+        ${IMPORT_NOMBRE_ARCHIVO?`<div class="alert a-ok" style="margin-top:14px;justify-content:center"><i class="ti ti-file-check"></i>${IMPORT_NOMBRE_ARCHIVO}</div>`:''}
+      </div>
+      <input type="file" id="import-file-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="procesarArchivoExcel(this)">
+      <div style="display:flex;justify-content:flex-end;margin-top:16px">
+        <button class="btn btn-primary" ${IMPORT_FILAS.length===0?'disabled style="opacity:.5"':''} onclick="irAPaso(2)">Continuar <i class="ti ti-arrow-right"></i></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Plantilla de importación</div>
+      <div class="muted" style="margin-bottom:12px">Usa la plantilla oficial para asegurar que las columnas coincidan exactamente con lo que el sistema espera.</div>
+      <div class="pb2" style="margin-bottom:12px">
+        <div style="font-size:12px;font-weight:600;margin-bottom:6px">Columnas requeridas:</div>
+        <div style="display:flex;flex-wrap:wrap;gap:5px">${IMPORT_COLUMNAS.map(c=>`<span class="chip" style="font-size:10px">${c}</span>`).join('')}</div>
+      </div>
+      <button class="btn btn-gold" style="width:100%;justify-content:center" onclick="descargarPlantillaExcel()"><i class="ti ti-download"></i>Descargar plantilla Excel</button>
+    </div>
+  </div>`;
+}
+
+function buildImportPaso2(){
+  const total=IMPORT_FILAS.length;
+  const validas=IMPORT_FILAS.filter(f=>f.errores.length===0&&!f.duplicado).length;
+  const conErrores=IMPORT_FILAS.filter(f=>f.errores.length>0).length;
+  const duplicadas=IMPORT_FILAS.filter(f=>f.duplicado).length;
+  return `
+  <div class="metrics" style="grid-template-columns:repeat(4,1fr)">
+    <div class="mc t-blue"><div class="ml">Total de registros</div><div class="mv">${total}</div></div>
+    <div class="mc t-green"><div class="ml">Registros válidos</div><div class="mv">${validas}</div></div>
+    <div class="mc t-red"><div class="ml">Con errores</div><div class="mv">${conErrores}</div></div>
+    <div class="mc t-warn"><div class="ml">Duplicados</div><div class="mv">${duplicadas}</div></div>
+  </div>
+  ${conErrores>0||duplicadas>0?`<div class="alert a-warn"><i class="ti ti-alert-triangle"></i>Las filas marcadas en rojo no se importarán. Puedes corregir el archivo y volver a subirlo, o continuar e importar solo las filas válidas.</div>`:`<div class="alert a-ok"><i class="ti ti-circle-check"></i>Todos los registros son válidos y están listos para importar.</div>`}
+  <div class="card" style="padding:0">
+    <div class="twrap"><table>
+      <thead><tr><th>#</th><th>Nombre</th><th>RUT</th><th>Correo</th><th>Cargo</th><th>Cliente</th><th>Estado</th><th>Detalle</th></tr></thead>
+      <tbody>
+      ${IMPORT_FILAS.map((f,i)=>{
+        const ok=f.errores.length===0&&!f.duplicado;
+        return `<tr style="background:${ok?'':f.duplicado?'#FFF8E8':'var(--err-bg)'}">
+          <td>${i+1}</td>
+          <td style="font-weight:600">${f.data['Nombre completo']||'<em class="muted">—</em>'}</td>
+          <td style="font-size:12px">${f.data['RUT']||'—'}</td>
+          <td style="font-size:12px">${f.data['Correo']||'—'}</td>
+          <td style="font-size:12px">${f.data['Cargo postulado']||'—'}</td>
+          <td style="font-size:12px">${f.data['Cliente asociado']||'—'}</td>
+          <td>${ok?'<span class="badge b-ok">Válido</span>':f.duplicado?'<span class="badge b-warn">Duplicado</span>':'<span class="badge b-err">Error</span>'}</td>
+          <td style="font-size:11px;color:${ok?'var(--g500)':'var(--err)'}">${ok?'—':(f.duplicado?'Candidato ya existente en el sistema':f.errores.join('; '))}</td>
+        </tr>`;
+      }).join('')}
+      </tbody>
+    </table></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-top:16px">
+    <button class="btn btn-outline" onclick="irAPaso(1)"><i class="ti ti-arrow-left"></i>Volver a cargar archivo</button>
+    <button class="btn btn-primary" ${validas===0?'disabled style="opacity:.5"':''} onclick="confirmarImportacion()"><i class="ti ti-check"></i>Confirmar importación (${validas} válidos)</button>
+  </div>`;
+}
+
+function buildImportPaso3(){
+  const r=IMPORT_RESUMEN||{leidos:0,importados:0,errores:0,duplicados:0};
+  return `
+  <div class="card" style="text-align:center;padding:32px">
+    <i class="ti ti-circle-check" style="font-size:48px;color:var(--ok)"></i>
+    <div style="font-size:18px;font-weight:700;color:var(--navy);margin-top:10px">Importación completada</div>
+    <div class="muted" style="margin-bottom:24px">Los candidatos válidos ya están disponibles en el módulo Candidatos.</div>
+    <div class="metrics" style="grid-template-columns:repeat(4,1fr);text-align:left">
+      <div class="mc t-blue"><div class="ml">Candidatos leídos</div><div class="mv">${r.leidos}</div></div>
+      <div class="mc t-green"><div class="ml">Importados correctamente</div><div class="mv">${r.importados}</div></div>
+      <div class="mc t-red"><div class="ml">Con errores</div><div class="mv">${r.errores}</div></div>
+      <div class="mc t-warn"><div class="ml">Duplicados omitidos</div><div class="mv">${r.duplicados}</div></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:24px">
+      <button class="btn btn-outline" onclick="abrirImportarExcel()"><i class="ti ti-upload"></i>Importar otro archivo</button>
+      <button class="btn btn-primary" onclick="cerrarImportarExcel()"><i class="ti ti-users"></i>Ver candidatos importados</button>
+    </div>
+  </div>`;
+}
+
+
+// CARPETA
+function buildCarpeta(){
+  const contratados=CANDIDATOS.filter(c=>c.estado==='Contratado');
+  const docs=['Currículum Vitae','Certificado de Título','Evaluación Psicolaboral','Examen Preocupacional','Validación Documental','Carta de Oferta','Contrato de Trabajo','Documentos de Ingreso','Registro de Inducción'];
+  if(contratados.length===0) return '<div class="alert a-info"><i class="ti ti-info-circle"></i>No hay candidatos contratados aún.</div>';
+  const c=contratados[0];
+  return `
+  <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+    ${contratados.map(x=>`<button class="btn ${x.id===c.id?'btn-primary':'btn-outline'}">${x.nombre}</button>`).join('')}
+  </div>
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="avatar lg" style="background:var(--navy);color:var(--gold)">${initials(c.nombre)}</div>
+        <div><div style="font-size:16px;font-weight:700;color:var(--navy)">${c.nombre}</div><div class="muted">${c.cargo} · ${c.cliente}</div></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-gold" onclick="descargarCarpetaZIP('${c.nombre.replace(/'/g,"\\'")}')"><i class="ti ti-file-zip"></i>Descargar carpeta ZIP</button>
+        <button class="btn btn-danger" onclick="showAlerta('Proceso cerrado. Carpeta digital archivada.','a-ok')"><i class="ti ti-lock"></i>Cerrar proceso</button>
+      </div>
+    </div>
+    <div class="section-title">Documentos de la carpeta</div>
+    ${docs.map((d,i)=>`<div class="di"><div class="dl"><i class="ti ti-file-text" style="font-size:20px;color:var(--navy-light)"></i><div><div style="font-weight:500">${d}</div><div class="muted">Cargado el ${new Date(Date.now()-i*86400000*2).toLocaleDateString('es-CL')}</div></div></div><div style="display:flex;gap:8px;align-items:center"><span class="badge b-ok">Disponible</span><button class="btn btn-outline btn-sm"><i class="ti ti-download"></i></button></div></div>`).join('')}
+  </div>`;
+}
+
+// CONFIGURACION
+function buildConfiguracion(){
+  const permisos=[
+    {rol:'Gerente de R&S',acc:['Página principal','Clientes','Vacantes','Candidatos','Agenda','Reportes','Config.']},
+    {rol:'Consultor de R&S',acc:['Página principal','Vacantes','Candidatos','Agenda']},
+    {rol:'Coordinadora de Operaciones',acc:['Página principal','Candidatos','Agenda','Carpeta Digital']},
+    {rol:'Psicólogo Organizacional',acc:['Página principal','Candidatos (acotado)','Evaluaciones']},
+    {rol:'Supervisor Administrativo',acc:['Página principal','Vacantes','Candidatos','Evaluaciones','Configuración (usuarios)']},
+    {rol:'Analista Control Gestión',acc:['Página principal','Reportes']},
+    {rol:'Cliente',acc:['Página principal (limitado)','Candidatos (su empresa)','Reportes (limitado)']},
+  ];
+  // El Supervisor Administrativo solo accede a la pestaña "Usuarios" dentro de Configuración.
+  const scope=permisosActuales().configScope;
+  const tabsAll=[{id:'roles',label:'Roles y permisos'},{id:'usuarios',label:'Usuarios'},{id:'seguridad',label:'Seguridad'},{id:'plantillas',label:'Plantillas'},{id:'bitacora',label:'Bitácora'}];
+  const tabs=scope==='usuarios'?tabsAll.filter(t=>t.id==='usuarios'):tabsAll;
+  if(scope==='usuarios')TAB_CONFIG='usuarios';
+  else if(!TAB_CONFIG)TAB_CONFIG='roles';
+  let body='';
+  if(TAB_CONFIG==='roles') body=`<div class="card">${permisos.map(p=>`<div style="margin-bottom:12px;padding:12px;background:var(--g100);border-radius:8px"><div style="font-weight:600;margin-bottom:8px">${p.rol}</div><div style="display:flex;flex-wrap:wrap;gap:6px">${p.acc.map(a=>`<span class="chip">${a}</span>`).join('')}</div></div>`).join('')}</div>`;
+  else if(TAB_CONFIG==='usuarios') body=buildAdminUsuarios();
+  else if(TAB_CONFIG==='seguridad') body=`<div class="card">
+    ${[['Autenticación multifactor (MFA)','mfa'],['Notificaciones por correo','email'],['Notificaciones por SMS','sms']].map(([l,k])=>`<div class="cr"><span style="font-size:13px">${l}</span><label class="toggle"><input type="checkbox" ${TOGGLES[k]?'checked':''} onchange="TOGGLES['${k}']=this.checked;render()"><span class="tslider"></span></label></div>`).join('')}
+    <div style="margin-top:14px">
+      <div class="fgb"><label class="fl">Expiración de sesión (min.)</label><input type="number" class="fi" value="60" style="width:120px"></div>
+      <div class="fgb"><label class="fl">Intentos de inicio de sesión</label><input type="number" class="fi" value="3" style="width:120px"></div>
+    </div>
+  </div>`;
+  else if(TAB_CONFIG==='plantillas') body=`<div class="card">${['Carta de agradecimiento (descarte cliente)','Carta de agradecimiento (evaluación)','Notificación de entrevista','Carta de oferta laboral','Correo de bienvenida'].map(t=>`<div class="di"><div class="dl"><i class="ti ti-mail" style="font-size:20px;color:var(--navy-light)"></i><span style="font-weight:500">${t}</span></div><button class="btn btn-outline btn-sm"><i class="ti ti-edit"></i>Editar</button></div>`).join('')}</div>`;
+  else if(TAB_CONFIG==='bitacora') body=`<div class="card">${HISTORIAL.map(h=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--g200)"><i class="ti ti-history" style="color:var(--g500);margin-top:1px"></i><div><span style="font-weight:600;font-size:13px">${h.user}</span> <span style="font-size:13px;color:var(--g500)">– ${h.accion}</span><div style="font-size:11px;color:var(--g500);margin-top:2px">${h.fecha}</div></div></div>`).join('')}</div>`;
+  return `${tabs.length>1?`<div class="tabs">${tabs.map(t=>`<div class="tab${TAB_CONFIG===t.id?' active':''}" onclick="TAB_CONFIG='${t.id}';render()">${t.label}</div>`).join('')}</div>`:''}${body}`;
+}
+
+// Sub-vista: Administración de Usuarios (mejora 3)
+function buildAdminUsuarios(){
+  return `
+  <div class="fg">
+    <div style="flex:1"></div>
+    <button class="btn btn-primary" onclick="abrirNuevoUsuario()"><i class="ti ti-plus"></i>Nuevo Usuario</button>
+  </div>
+  <div class="card" style="padding:0"><div class="twrap"><table>
+    <thead><tr><th>Nombre</th><th>Cargo / Rol</th><th>Correo</th><th>Teléfono</th><th>Estado</th><th>Acciones</th></tr></thead>
+    <tbody>
+    ${USUARIOS.map(u=>`<tr>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar sm" style="background:var(--navy-light);color:#fff">${initials(u.nombre)}</div>
+        <span style="font-weight:600">${u.nombre}</span>
+      </div></td>
+      <td style="font-size:12px">${u.cargo}</td>
+      <td style="font-size:12px;color:var(--g500)">${u.correo}</td>
+      <td style="font-size:12px">${u.telefono}</td>
+      <td>
+        <label class="toggle"><input type="checkbox" ${u.activo?'checked':''} onchange="toggleUsuarioActivo(${u.id})"><span class="tslider"></span></label>
+      </td>
+      <td><button class="btn btn-outline btn-sm" onclick="abrirEditarUsuario(${u.id})"><i class="ti ti-edit"></i>Editar</button></td>
+    </tr>`).join('')}
+    </tbody>
+  </table></div></div>`;
+}
+
+// MODAL
+function buildModal(){
+  let body='',footer='',title='',modalSize='';
+  if(MODAL_ACTIVO==='nueva-vacante'){
+    title='Nueva solicitud de reclutamiento';
+    body=`
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Cargo *</label><input class="fi" id="f-cargo" placeholder="Nombre del cargo" value="${FORM_VAC.cargo}"></div>
+      <div class="fgb"><label class="fl">Cliente</label><select class="fs" id="f-cliente">${CLIENTES.map(c=>`<option${FORM_VAC.cliente===c.nombre?' selected':''}>${c.nombre}</option>`).join('')}</select></div>
+    </div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">N° vacantes</label><input type="number" class="fi" id="f-n" min="1" value="${FORM_VAC.n}"></div>
+      <div class="fgb"><label class="fl">Tipo</label><select class="fs" id="f-tipo">${['Abierto','Referido','Mixto'].map(t=>`<option${FORM_VAC.tipo===t?' selected':''}>${t}</option>`).join('')}</select></div>
+    </div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Faena / Ubicación</label><input class="fi" id="f-faena" placeholder="Ej: Tarapacá" value="${FORM_VAC.faena}"></div>
+      <div class="fgb"><label class="fl">Turno</label><select class="fs" id="f-turno">${['4x3','7x7','5x2','4x4'].map(t=>`<option${FORM_VAC.turno===t?' selected':''}>${t}</option>`).join('')}</select></div>
+    </div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Consultor asignado</label><select class="fs" id="f-consultor">${['Roberto Fuentes','Laura Núñez','Ana Castillo'].map(c=>`<option${FORM_VAC.consultor===c?' selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="fgb"><label class="fl">Fecha límite</label><input type="date" class="fi" id="f-fecha" value="${FORM_VAC.fechaLimite}"></div>
+    </div>
+    <div class="fgb"><label class="fl">Requisitos mínimos</label><textarea class="ft" id="f-req" placeholder="Ingeniería, certificaciones...">${FORM_VAC.requisitos}</textarea></div>
+    <div class="fgb"><label class="fl">Funciones principales</label><textarea class="ft" id="f-fun" placeholder="Descripción de funciones...">${FORM_VAC.funciones}</textarea></div>`;
+    footer=`<button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-gold" onclick="guardarVacante()"><i class="ti ti-check"></i>Guardar vacante</button>`;
+  } else if(MODAL_ACTIVO==='add-cand'){
+    title='Cargar candidato';
+    body=`
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Nombre completo *</label><input class="fi" id="nc-nombre" value="${FORM_CAND.nombre}"></div>
+      <div class="fgb"><label class="fl">Correo</label><input class="fi" id="nc-correo" value="${FORM_CAND.correo}"></div>
+    </div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Teléfono</label><input class="fi" id="nc-tel" value="${FORM_CAND.tel}"></div>
+      <div class="fgb"><label class="fl">Experiencia</label><input class="fi" id="nc-exp" placeholder="Ej: 5 años" value="${FORM_CAND.exp}"></div>
+    </div>
+    <div class="fgb"><label class="fl">Certificaciones</label><input class="fi" id="nc-certs" placeholder="Ej: OSHAS, PMP" value="${FORM_CAND.certs}"></div>`;
+    footer=`<button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-gold" onclick="guardarCandidato()"><i class="ti ti-check"></i>Agregar candidato</button>`;
+  } else if(MODAL_ACTIVO==='nueva-ent'){
+    title='Agendar entrevista';
+    body=`
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Tipo</label><select class="fs" id="e-tipo"><option>Panel</option><option>Cierre</option></select></div>
+      <div class="fgb"><label class="fl">Responsable</label><select class="fs" id="e-resp">${['Dr. Jorge Mena','Roberto Fuentes','Claudia Vega'].map(r=>`<option>${r}</option>`).join('')}</select></div>
+    </div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Candidato *</label><input class="fi" id="e-cand" value="${FORM_ENT.candidato}"></div>
+      <div class="fgb"><label class="fl">Cargo</label><input class="fi" id="e-cargo" value="${FORM_ENT.cargo}"></div>
+    </div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Cliente</label><select class="fs" id="e-cli">${CLIENTES.map(c=>`<option>${c.nombre}</option>`).join('')}</select></div>
+      <div class="fgb"><label class="fl">Fecha *</label><input type="date" class="fi" id="e-fecha" value="${FORM_ENT.fecha}"></div>
+    </div>
+    <div class="fgb"><label class="fl">Hora</label><input type="time" class="fi" id="e-hora" value="${FORM_ENT.hora}"></div>`;
+    footer=`<button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-gold" onclick="guardarEntrevista()"><i class="ti ti-check"></i>Guardar</button>`;
+  } else if(MODAL_ACTIVO==='nuevo-usuario'){
+    title=MODAL_USUARIO_EDIT?'Editar usuario':'Nuevo usuario';
+    body=`
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Nombre completo *</label><input class="fi" id="u-nombre" placeholder="Nombre y apellido" value="${FORM_USR.nombre}"></div>
+      <div class="fgb"><label class="fl">Cargo *</label><input class="fi" id="u-cargo" placeholder="Ej: Consultor Senior R&S" value="${FORM_USR.cargo}"></div>
+    </div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Rol del sistema *</label><select class="fs" id="u-rol" onchange="sincronizarFormUsr();FORM_USR.rolId=this.value;render()">${ROLES.map(r=>`<option value="${r.id}"${FORM_USR.rolId===r.id?' selected':''}>${r.label}</option>`).join('')}</select></div>
+      <div class="fgb"><label class="fl">Estado</label>
+        <select class="fs" id="u-estado">
+          <option value="1"${FORM_USR.activo?' selected':''}>Activo</option>
+          <option value="0"${!FORM_USR.activo?' selected':''}>Inactivo</option>
+        </select>
+      </div>
+    </div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Correo *</label><input class="fi" id="u-correo" placeholder="nombre@5sconsultores.cl" value="${FORM_USR.correo}"></div>
+      <div class="fgb"><label class="fl">Teléfono</label><input class="fi" id="u-tel" placeholder="+56 9 XXXX XXXX" value="${FORM_USR.telefono}"></div>
+    </div>
+    <div class="fgb"><label class="fl">Permisos</label>
+      <div class="muted" style="margin-bottom:6px">Determinados automáticamente por el rol seleccionado (ver pestaña "Roles y permisos").</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">${(PERMISOS[FORM_USR.rolId]?.modulos||[]).map(m=>`<span class="chip">${m}</span>`).join('')}</div>
+    </div>
+    <div class="fgb"><label class="fl">Contraseña inicial *</label><input type="text" class="fi" id="u-clave" placeholder="Mínimo 6 caracteres" value="${FORM_USR.clave}"></div>`;
+    footer=`<button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-gold" onclick="guardarUsuario()"><i class="ti ti-check"></i>${MODAL_USUARIO_EDIT?'Guardar cambios':'Crear usuario'}</button>`;
+  } else if(MODAL_ACTIVO==='nuevo-candidato'){
+    modalSize='modal-lg';
+    title='Nuevo candidato';
+    body=`
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Nombre completo *</label><input class="fi" id="cn-nombre" placeholder="Nombre y apellido" value="${FORM_CAND_NUEVO.nombre}"></div>
+      <div class="fgb"><label class="fl">RUT *</label><input class="fi" id="cn-rut" placeholder="12.345.678-9" value="${FORM_CAND_NUEVO.rut}"></div>
+    </div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Correo *</label><input class="fi" id="cn-correo" placeholder="correo@email.com" value="${FORM_CAND_NUEVO.correo}"></div>
+      <div class="fgb"><label class="fl">Teléfono *</label><input class="fi" id="cn-tel" placeholder="+56 9 XXXX XXXX" value="${FORM_CAND_NUEVO.telefono}"></div>
+    </div>
+    <div class="fgb"><label class="fl">Dirección</label><input class="fi" id="cn-dir" placeholder="Calle, comuna, ciudad" value="${FORM_CAND_NUEVO.direccion}"></div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Cargo al que postula *</label><input class="fi" id="cn-cargo" placeholder="Ej: Ingeniero de Mantenimiento" value="${FORM_CAND_NUEVO.cargoPostula}"></div>
+      <div class="fgb"><label class="fl">Disponibilidad</label><select class="fs" id="cn-disp">${['Inmediata','7 días','15 días','30 días','A convenir'].map(d=>`<option${FORM_CAND_NUEVO.disponibilidad===d?' selected':''}>${d}</option>`).join('')}</select></div>
+    </div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Experiencia</label><input class="fi" id="cn-exp" placeholder="Ej: 7 años en faena" value="${FORM_CAND_NUEVO.experiencia}"></div>
+      <div class="fgb"><label class="fl">Certificaciones</label><input class="fi" id="cn-certs" placeholder="Ej: DS 132, Licencia Clase B" value="${FORM_CAND_NUEVO.certificaciones}"></div>
+    </div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">CV adjunto</label>
+        <div class="upz ${FORM_CAND_NUEVO.cvNombre?'has-file':''}" onclick="document.getElementById('cn-cv-input').click()">
+          <i class="ti ${FORM_CAND_NUEVO.cvNombre?'ti-file-check':'ti-upload'}" style="font-size:22px;color:${FORM_CAND_NUEVO.cvNombre?'var(--ok)':'var(--g500)'}"></i>
+          <div style="font-size:12px;margin-top:4px;font-weight:500">${FORM_CAND_NUEVO.cvNombre||'Subir CV (PDF/DOC)'}</div>
+        </div>
+        <input type="file" id="cn-cv-input" style="display:none" accept=".pdf,.doc,.docx" onchange="FORM_CAND_NUEVO.cvNombre=this.files[0]?.name||'';render()">
+      </div>
+      <div class="fgb"><label class="fl">Documentación adicional</label>
+        <div class="upz ${FORM_CAND_NUEVO.docsNombre?'has-file':''}" onclick="document.getElementById('cn-docs-input').click()">
+          <i class="ti ${FORM_CAND_NUEVO.docsNombre?'ti-file-check':'ti-upload'}" style="font-size:22px;color:${FORM_CAND_NUEVO.docsNombre?'var(--ok)':'var(--g500)'}"></i>
+          <div style="font-size:12px;margin-top:4px;font-weight:500">${FORM_CAND_NUEVO.docsNombre||'Certificados, licencias, etc.'}</div>
+        </div>
+        <input type="file" id="cn-docs-input" style="display:none" multiple onchange="FORM_CAND_NUEVO.docsNombre=this.files.length+' archivo(s) seleccionado(s)';render()">
+      </div>
+    </div>
+    <div class="alert a-info" style="margin-top:4px"><i class="ti ti-info-circle"></i>El candidato quedará disponible en la base general para asociarse a un proceso o cliente posteriormente.</div>`;
+    footer=`<button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-gold" onclick="guardarCandidatoNuevo()"><i class="ti ti-check"></i>Guardar candidato</button>`;
+  } else if(MODAL_ACTIVO==='nueva-conversacion'){
+    title='Nueva conversación';
+    const contactos=contactosDisponibles();
+    body=`
+    <div class="muted" style="margin-bottom:10px">Solo se listan usuarios activos con permisos de mensajería relacionados a tu rol.</div>
+    ${contactos.length===0?'<div class="empty" style="padding:20px"><i class="ti ti-users"></i>No hay contactos disponibles</div>':contactos.map(u=>`
+    <div class="di" style="cursor:pointer" onclick="iniciarConversacionCon('${u.nombre.replace(/'/g,"\\'")}')">
+      <div class="dl">
+        <div class="avatar sm" style="background:var(--navy-light);color:#fff">${initials(u.nombre)}</div>
+        <div><div style="font-weight:600">${u.nombre}</div><div class="muted">${u.cargo}</div></div>
+      </div>
+      <button class="btn btn-outline btn-sm"><i class="ti ti-message-2"></i>Escribir</button>
+    </div>`).join('')}`;
+    footer=`<button class="btn btn-outline" onclick="closeModal()">Cancelar</button>`;
+  } else if(MODAL_ACTIVO==='nuevo-requerimiento'){
+    title='Nuevo requerimiento';
+    body=`
+    <div class="fgb"><label class="fl">Cliente</label><input class="fi" value="${FORM_REQ.clienteNombre||''}" disabled></div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Cargo requerido *</label><input class="fi" id="rq-cargo" placeholder="Ej: Operador de Planta" value="${FORM_REQ.cargo}"></div>
+      <div class="fgb"><label class="fl">Turno</label><select class="fs" id="rq-turno">${['4x3','7x7','5x2','4x4'].map(t=>`<option${FORM_REQ.turno===t?' selected':''}>${t}</option>`).join('')}</select></div>
+    </div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Faena</label><input class="fi" id="rq-faena" placeholder="Ej: Tarapacá" value="${FORM_REQ.faena}"></div>
+      <div class="fgb"><label class="fl">Licencia</label><select class="fs" id="rq-licencia">${['No requiere','Clase B','Clase A2','Clase A5'].map(l=>`<option${FORM_REQ.licencia===l?' selected':''}>${l}</option>`).join('')}</select></div>
+    </div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Experiencia mínima (años)</label><input type="number" class="fi" id="rq-exp" min="0" value="${FORM_REQ.expMinAnios}"></div>
+      <div class="fgb"><label class="fl">Disponibilidad requerida</label><select class="fs" id="rq-disp">${['Inmediata','7 días','15 días','30 días'].map(d=>`<option${FORM_REQ.disponibilidad===d?' selected':''}>${d}</option>`).join('')}</select></div>
+    </div>
+    <div class="fgb"><label class="fl">Certificaciones (separadas por coma)</label><input class="fi" id="rq-certs" placeholder="Ej: OSHAS 18001, DS 132" value="${FORM_REQ.certs}"></div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Tipo de contrato</label><select class="fs" id="rq-contrato">${['Indefinido','Plazo fijo','Por obra'].map(t=>`<option${FORM_REQ.tipoContrato===t?' selected':''}>${t}</option>`).join('')}</select></div>
+      <div class="fgb"><label class="fl">Fecha límite</label><input type="date" class="fi" id="rq-fecha" value="${FORM_REQ.fechaLimite}"></div>
+    </div>
+    <div class="fgb"><label class="fl">Observaciones</label><textarea class="ft" id="rq-obs" placeholder="Detalles adicionales del requerimiento...">${FORM_REQ.observaciones}</textarea></div>`;
+    footer=`<button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-gold" onclick="guardarRequerimiento()"><i class="ti ti-check"></i>Guardar requerimiento</button>`;
+  } else if(MODAL_ACTIVO==='nuevo-cliente'){
+    modalSize='modal-lg';
+    title='Nuevo cliente';
+    const vacRows=FORM_CLIENTE.vacantesIniciales;
+    body=`
+    <div style="font-size:11px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Datos de la empresa</div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Razón social / Nombre empresa *</label><input class="fi" id="cl-nombre" placeholder="Ej: Minera Collahuasi S.A." value="${FORM_CLIENTE.nombre}"></div>
+      <div class="fgb"><label class="fl">RUT empresa</label><input class="fi" id="cl-rut" placeholder="Ej: 76.123.456-7" value="${FORM_CLIENTE.rut}"></div>
+    </div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Industria *</label><select class="fs" id="cl-industria">${['Minería','Construcción','Energía','Transporte','Manufactura','Servicios','Otro'].map(i=>`<option${FORM_CLIENTE.industria===i?' selected':''}>${i}</option>`).join('')}</select></div>
+      <div class="fgb"><label class="fl">Giro / actividad</label><input class="fi" id="cl-giro" placeholder="Ej: Extracción de cobre" value="${FORM_CLIENTE.giro}"></div>
+    </div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Región</label><select class="fs" id="cl-region">${['Antofagasta','Atacama','Tarapacá','Coquimbo','Metropolitana','O\'Higgins','Maule','Biobío','Araucanía','Los Lagos','Magallanes','Otra'].map(r=>`<option${FORM_CLIENTE.region===r?' selected':''}>${r}</option>`).join('')}</select></div>
+      <div class="fgb"><label class="fl">Ciudad / Faena principal</label><input class="fi" id="cl-ciudad" placeholder="Ej: Iquique" value="${FORM_CLIENTE.ciudad}"></div>
+    </div>
+    <div class="fgb"><label class="fl">Dirección</label><input class="fi" id="cl-dir" placeholder="Calle, número, oficina" value="${FORM_CLIENTE.direccion}"></div>
+    <div style="height:0.5px;background:var(--g200);margin:14px 0"></div>
+    <div style="font-size:11px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px">Contacto principal</div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Nombre del contacto *</label><input class="fi" id="cl-cnombre" placeholder="Nombre y apellido" value="${FORM_CLIENTE.contactoNombre}"></div>
+      <div class="fgb"><label class="fl">Cargo</label><input class="fi" id="cl-ccargo" placeholder="Ej: Gerente de RRHH" value="${FORM_CLIENTE.contactoCargo}"></div>
+    </div>
+    <div class="fg2">
+      <div class="fgb"><label class="fl">Correo *</label><input class="fi" id="cl-cemail" placeholder="contacto@empresa.cl" value="${FORM_CLIENTE.contactoEmail}"></div>
+      <div class="fgb"><label class="fl">Teléfono</label><input class="fi" id="cl-ctel" placeholder="+56 9 XXXX XXXX" value="${FORM_CLIENTE.contactoTel}"></div>
+    </div>
+    <div class="fgb"><label class="fl">Correo facturación</label><input class="fi" id="cl-femail" placeholder="facturacion@empresa.cl" value="${FORM_CLIENTE.facturacionEmail}"></div>
+    <div class="fgb"><label class="fl">Observaciones generales</label><textarea class="ft" id="cl-obs" placeholder="Contexto del cliente, acuerdo comercial, notas relevantes...">${FORM_CLIENTE.observaciones}</textarea></div>
+    <div style="height:0.5px;background:var(--g200);margin:14px 0"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div style="font-size:11px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:.05em">Vacantes / requerimientos iniciales</div>
+      <span class="muted" style="font-size:11px">Opcional — agrega las vacantes que el cliente ya trae al incorporarse</span>
+    </div>
+    ${vacRows.length>0?`<div class="twrap" style="margin-bottom:10px"><table>
+      <thead><tr><th>Cargo</th><th>Faena</th><th>Turno</th><th>Cant.</th><th>Prioridad</th><th>Obs.</th><th></th></tr></thead>
+      <tbody>${vacRows.map((v,i)=>`<tr>
+        <td style="font-weight:500">${v.cargo}</td><td>${v.faena||'—'}</td><td>${v.turno}</td>
+        <td style="text-align:center">${v.cantidad}</td>
+        <td><span class="badge ${v.prioridad==='Urgente'?'b-err':v.prioridad==='Alta'?'b-warn':'b-info'}">${v.prioridad}</span></td>
+        <td style="font-size:11px;color:var(--g500)">${v.obs||'—'}</td>
+        <td><button class="btn btn-outline btn-sm" onclick="eliminarVacanteInicial(${i})"><i class="ti ti-trash"></i></button></td>
+      </tr>`).join('')}</tbody>
+    </table></div>`:''}
+    <div style="background:var(--g100);border-radius:8px;padding:12px">
+      <div style="font-size:11px;font-weight:600;color:var(--g600);margin-bottom:8px">Agregar vacante</div>
+      <div class="fg2" style="margin-bottom:8px">
+        <div class="fgb"><label class="fl">Cargo requerido</label><input class="fi" id="cvi-cargo" placeholder="Ej: Operador de Planta" value="${FORM_CLI_VAC_NUEVA.cargo}"></div>
+        <div class="fgb"><label class="fl">Faena / Zona</label><input class="fi" id="cvi-faena" placeholder="Ej: Tarapacá" value="${FORM_CLI_VAC_NUEVA.faena}"></div>
+      </div>
+      <div class="fg2" style="margin-bottom:8px">
+        <div class="fgb"><label class="fl">Turno</label><select class="fs" id="cvi-turno">${['4x3','7x7','5x2','4x4'].map(t=>`<option${FORM_CLI_VAC_NUEVA.turno===t?' selected':''}>${t}</option>`).join('')}</select></div>
+        <div class="fgb"><label class="fl">Cantidad</label><input type="number" class="fi" id="cvi-cant" min="1" max="50" value="${FORM_CLI_VAC_NUEVA.cantidad}"></div>
+      </div>
+      <div class="fg2" style="margin-bottom:8px">
+        <div class="fgb"><label class="fl">Prioridad</label><select class="fs" id="cvi-prio">${['Normal','Alta','Urgente'].map(p=>`<option${FORM_CLI_VAC_NUEVA.prioridad===p?' selected':''}>${p}</option>`).join('')}</select></div>
+        <div class="fgb"><label class="fl">Observación</label><input class="fi" id="cvi-obs" placeholder="Ej: Turno nocturno..." value="${FORM_CLI_VAC_NUEVA.obs}"></div>
+      </div>
+      <button class="btn btn-gold btn-sm" onclick="agregarVacanteInicial()"><i class="ti ti-plus"></i>Agregar vacante a la lista</button>
+    </div>`;
+    footer=`<button class="btn btn-outline" onclick="closeModal()">Cancelar</button><button class="btn btn-gold" onclick="guardarCliente()"><i class="ti ti-check"></i>Guardar cliente</button>`;
+  }
+  return `<div class="modal-ov" onclick="if(event.target===this)closeModal()">
+  <div class="modal ${modalSize}">
+    <div class="mh"><span class="mt2">${title}</span><button class="btn btn-outline btn-sm" onclick="closeModal()"><i class="ti ti-x"></i></button></div>
+    <div class="mb2">${body}</div>
+    <div class="mf">${footer}</div>
+  </div></div>`;
+}
+
+// ===== ACCIONES =====
+function attachEvents(){}
+
+function doLogin(){
+  const pass=document.getElementById('li-pass')?.value||'';
+  const err=document.getElementById('li-err');
+  if(pass.length<3){if(err)err.style.display='flex';return;}
+  const usrId=parseInt(document.getElementById('li-rol')?.value)||USUARIOS[0]?.id;
+  const u=USUARIOS.find(x=>x.id===usrId)||USUARIOS[0];
+  // SESSION conserva la misma forma {id,label,user} que usaba el catálogo ROLES, pero ahora
+  // proviene del usuario real: id=rolId (para permisos), label=cargo visible, user=nombre.
+  SESSION={id:u.rolId,label:u.cargo,user:u.nombre,usuarioId:u.id};
+  VISTA=permisosActuales().modulos[0]||'dashboard';
+  render();
+}
+function doLogout(){SESSION=null;render();}
+function openModal(m){MODAL_ACTIVO=m;render();}
+function closeModal(){MODAL_ACTIVO=null;render();}
+function verCliente(id){CLIENTE_ACTIVO=CLIENTES.find(c=>c.id===id);FICHA_ACTIVA=null;render();}
+function volverClientes(){CLIENTE_ACTIVO=null;VISTA='clientes';render();}
+function verProceso(id){VACANTE_ACTIVA=VACANTES.find(v=>v.id===id);CLIENTE_ACTIVO=null;FICHA_ACTIVA=null;render();}
+function volverVacantes(){VACANTE_ACTIVA=null;VISTA='vacantes';render();}
+function verFicha(id){FICHA_ACTIVA=CANDIDATOS.find(c=>c.id===id);render();}
+function volverCandidatos(){FICHA_ACTIVA=null;render();}
+
+function guardarVacante(){
+  const cargo=document.getElementById('f-cargo')?.value||'';
+  if(!cargo){showAlerta('El campo Cargo es obligatorio.','a-err');return;}
+  const nueva={
+    id:VACANTES.length+1,cargo,
+    clienteId:CLIENTES.find(c=>c.nombre===document.getElementById('f-cliente')?.value)?.id||1,
+    cliente:document.getElementById('f-cliente')?.value||'',
+    tipo:document.getElementById('f-tipo')?.value||'Abierto',
+    consultor:document.getElementById('f-consultor')?.value||'',
+    fechaInicio:new Date().toISOString().slice(0,10),
+    etapa:'Búsqueda',estado:'En búsqueda',
+    faena:document.getElementById('f-faena')?.value||'',
+    turno:document.getElementById('f-turno')?.value||'',
+  };
+  VACANTES.push(nueva);
+  closeModal();
+  showAlerta(`Vacante "${cargo}" creada exitosamente.`,'a-ok');
+  VISTA='vacantes';
+}
+function guardarCandidato(){
+  const nombre=document.getElementById('nc-nombre')?.value||'';
+  if(!nombre){showAlerta('El nombre es obligatorio.','a-err');return;}
+  const nuevo={
+    id:CANDIDATOS.length+1,nombre,
+    rut:'19.'+Math.floor(Math.random()*900+100)+'.'+Math.floor(Math.random()*900+100)+'-'+Math.floor(Math.random()*9),
+    correo:document.getElementById('nc-correo')?.value||'',
+    tel:document.getElementById('nc-tel')?.value||'',
+    cargo:VACANTE_ACTIVA?.cargo||'',vid:VACANTE_ACTIVA?.id||0,
+    cliente:VACANTE_ACTIVA?.cliente||'',
+    estado:'Lista larga',exp:document.getElementById('nc-exp')?.value||'',
+    certs:document.getElementById('nc-certs')?.value||'',disp:'Inmediata',
+    faena:VACANTE_ACTIVA?.faena||'',ep:'Pendiente',epc:'Pendiente',ed:'Pendiente',res:'Pendiente',resultado:'Pendiente',docs:0
+  };
+  CANDIDATOS.push(nuevo);
+  closeModal();
+  showAlerta(`Candidato "${nombre}" agregado al proceso.`,'a-ok');
+}
+
+// ===== ADMINISTRACIÓN DE USUARIOS (mejora 3) =====
+function abrirNuevoUsuario(){
+  MODAL_USUARIO_EDIT=null;
+  FORM_USR={nombre:'',cargo:'',rolId:'consultor',correo:'',telefono:'',activo:true,clave:''};
+  openModal('nuevo-usuario');
+}
+function abrirEditarUsuario(id){
+  const u=USUARIOS.find(x=>x.id===id);
+  if(!u)return;
+  MODAL_USUARIO_EDIT=id;
+  FORM_USR={nombre:u.nombre,cargo:u.cargo,rolId:u.rolId,correo:u.correo,telefono:u.telefono,activo:u.activo,clave:''};
+  openModal('nuevo-usuario');
+}
+// Lee los inputs del modal hacia FORM_USR sin guardar todavía (se usa antes de un render() parcial, ej. al cambiar de rol).
+function sincronizarFormUsr(){
+  FORM_USR.nombre=document.getElementById('u-nombre')?.value||FORM_USR.nombre;
+  FORM_USR.cargo=document.getElementById('u-cargo')?.value||FORM_USR.cargo;
+  FORM_USR.correo=document.getElementById('u-correo')?.value||FORM_USR.correo;
+  FORM_USR.telefono=document.getElementById('u-tel')?.value||FORM_USR.telefono;
+  FORM_USR.activo=(document.getElementById('u-estado')?.value??'1')==='1';
+  FORM_USR.clave=document.getElementById('u-clave')?.value||FORM_USR.clave;
+}
+function guardarUsuario(){
+  sincronizarFormUsr();
+  FORM_USR.rolId=document.getElementById('u-rol')?.value||FORM_USR.rolId;
+  if(!FORM_USR.nombre||!FORM_USR.cargo){showAlerta('Nombre y cargo son obligatorios.','a-err');return;}
+  if(!FORM_USR.correo||!FORM_USR.correo.includes('@')){showAlerta('Ingrese un correo válido.','a-err');return;}
+  if(!MODAL_USUARIO_EDIT&&(!FORM_USR.clave||FORM_USR.clave.length<6)){showAlerta('La contraseña inicial debe tener al menos 6 caracteres.','a-err');return;}
+  const rolLabel=ROLES.find(r=>r.id===FORM_USR.rolId)?.label||FORM_USR.rolId;
+  if(MODAL_USUARIO_EDIT){
+    USUARIOS=USUARIOS.map(u=>u.id===MODAL_USUARIO_EDIT?{...u,nombre:FORM_USR.nombre,cargo:FORM_USR.cargo,rolId:FORM_USR.rolId,correo:FORM_USR.correo,telefono:FORM_USR.telefono,activo:FORM_USR.activo}:u);
+    closeModal();
+    showAlerta(`Usuario "${FORM_USR.nombre}" actualizado correctamente.`,'a-ok');
+  } else {
+    const nuevo={id:Math.max(0,...USUARIOS.map(u=>u.id))+1,nombre:FORM_USR.nombre,cargo:FORM_USR.cargo,rolId:FORM_USR.rolId,correo:FORM_USR.correo,telefono:FORM_USR.telefono||'+56 9 0000 0000',activo:FORM_USR.activo};
+    USUARIOS.push(nuevo);
+    closeModal();
+    showAlerta(`Usuario "${FORM_USR.nombre}" creado como ${rolLabel}. Ya puede iniciar sesión con ese rol.`,'a-ok');
+  }
+}
+function toggleUsuarioActivo(id){
+  USUARIOS=USUARIOS.map(u=>u.id===id?{...u,activo:!u.activo}:u);
+  render();
+}
+
+// ===== REGISTRO MANUAL DE CANDIDATOS (mejora 4) =====
+function abrirNuevoCandidato(){
+  FORM_CAND_NUEVO={nombre:'',rut:'',correo:'',telefono:'',direccion:'',cargoPostula:'',experiencia:'',certificaciones:'',disponibilidad:'Inmediata',cvNombre:'',docsNombre:''};
+  openModal('nuevo-candidato');
+}
+function guardarCandidatoNuevo(){
+  const f=FORM_CAND_NUEVO;
+  f.nombre=document.getElementById('cn-nombre')?.value||'';
+  f.rut=document.getElementById('cn-rut')?.value||'';
+  f.correo=document.getElementById('cn-correo')?.value||'';
+  f.telefono=document.getElementById('cn-tel')?.value||'';
+  f.direccion=document.getElementById('cn-dir')?.value||'';
+  f.cargoPostula=document.getElementById('cn-cargo')?.value||'';
+  f.experiencia=document.getElementById('cn-exp')?.value||'';
+  f.certificaciones=document.getElementById('cn-certs')?.value||'';
+  f.disponibilidad=document.getElementById('cn-disp')?.value||'Inmediata';
+  if(!f.nombre){showAlerta('El nombre completo es obligatorio.','a-err');return;}
+  if(!f.rut){showAlerta('El RUT es obligatorio.','a-err');return;}
+  if(!f.correo||!f.correo.includes('@')){showAlerta('Ingrese un correo válido.','a-err');return;}
+  if(!f.cargoPostula){showAlerta('Indique el cargo al que postula.','a-err');return;}
+  const docsCount=(f.cvNombre?1:0)+(f.docsNombre?1:0);
+  const nuevo={
+    id:Math.max(0,...CANDIDATOS.map(c=>c.id))+1,
+    nombre:f.nombre,rut:f.rut,correo:f.correo,tel:f.telefono,
+    cargo:f.cargoPostula,
+    vid:0,cliente:'', // sin proceso ni cliente asignado todavía -> queda disponible para asociarse después
+    estado:'Lista larga',
+    exp:f.experiencia||'Sin especificar',certs:f.certificaciones||'—',
+    disp:f.disponibilidad,faena:f.direccion||'',
+    ep:'Pendiente',epc:'Pendiente',ed:'Pendiente',res:'Pendiente',resultado:'Pendiente',
+    docs:docsCount,
+  };
+  CANDIDATOS.push(nuevo);
+  closeModal();
+  showAlerta(`Candidato "${f.nombre}" registrado. Disponible en la base general para asociarse a un proceso.`,'a-ok');
+}
+
+// ===== MENSAJERÍA INTERNA — acciones (mejora 5) =====
+function abrirConversacion(id){
+  MSG_CONV_ACTIVA=id;
+  MSG_ARCHIVO_PENDIENTE=null;
+  render();
+  // Auto-scroll al final del historial tras pintar el DOM.
+  setTimeout(()=>{const b=document.getElementById('msg-body-scroll');if(b)b.scrollTop=b.scrollHeight;},0);
+}
+function enviarMensaje(){
+  const yo=SESSION?.user;
+  const input=document.getElementById('msg-text-input');
+  const texto=(input?.value||'').trim();
+  if(!texto&&!MSG_ARCHIVO_PENDIENTE)return;
+  const conv=CONVERSACIONES.find(c=>c.id===MSG_CONV_ACTIVA);
+  if(!conv||!yo)return;
+  const ahora=new Date();
+  const fecha=ahora.toISOString().slice(0,10)+' '+ahora.toTimeString().slice(0,5);
+  const nuevoMsg={id:Math.max(0,...conv.mensajes.map(m=>m.id))+1,de:yo,texto:texto||'Archivo adjunto',fecha,archivo:MSG_ARCHIVO_PENDIENTE,leidoPor:[yo]};
+  CONVERSACIONES=CONVERSACIONES.map(c=>c.id===conv.id?{...c,mensajes:[...c.mensajes,nuevoMsg]}:c);
+  MSG_ARCHIVO_PENDIENTE=null;
+  render();
+  setTimeout(()=>{const b=document.getElementById('msg-body-scroll');if(b)b.scrollTop=b.scrollHeight;document.getElementById('msg-text-input')?.focus();},0);
+}
+// Devuelve los usuarios con los que el usuario activo puede iniciar una conversación individual:
+// activos, con mensajería habilitada en su rol, y distintos de sí mismo.
+function contactosDisponibles(){
+  const yo=SESSION?.user;
+  return USUARIOS.filter(u=>u.activo&&u.nombre!==yo&&(PERMISOS[u.rolId]?.modulos||[]).includes('mensajeria'));
+}
+function abrirNuevaConversacion(){
+  openModal('nueva-conversacion');
+}
+function iniciarConversacionCon(nombreContacto){
+  const yo=SESSION?.user;
+  if(!yo)return;
+  // Si ya existe una conversación individual con ese contacto, la reutilizamos en vez de duplicar.
+  const existente=CONVERSACIONES.find(c=>c.tipo==='individual'&&c.participantes.includes(yo)&&c.participantes.includes(nombreContacto));
+  if(existente){
+    closeModal();
+    MSG_CONV_ACTIVA=existente.id;
+    render();
+    return;
+  }
+  const nueva={id:Math.max(0,...CONVERSACIONES.map(c=>c.id))+1,tipo:'individual',titulo:null,participantes:[yo,nombreContacto],refId:null,mensajes:[]};
+  CONVERSACIONES.push(nueva);
+  closeModal();
+  MSG_CONV_ACTIVA=nueva.id;
+  render();
+}
+
+// ===== MATCHING AUTOMÁTICO — acciones (mejora 6) =====
+function seleccionarRequerimiento(id){
+  REQUERIMIENTO_ACTIVO=id;
+  SUGERENCIAS_DESCARTADAS=[]; // el descarte de sugerencias es por sesión de revisión, no permanente
+  MATCH_FILTRO='compat';
+  render();
+}
+function abrirNuevoRequerimiento(clienteId){
+  const cli=CLIENTES.find(c=>c.id===clienteId);
+  FORM_REQ={clienteId,clienteNombre:cli?.nombre||'',cargo:'',turno:'7x7',faena:'',licencia:'Clase B',expMinAnios:3,certs:'',disponibilidad:'Inmediata',tipoContrato:'Indefinido',fechaLimite:'',observaciones:''};
+  openModal('nuevo-requerimiento');
+}
+function guardarRequerimiento(){
+  const cargo=document.getElementById('rq-cargo')?.value||'';
+  if(!cargo){showAlerta('El cargo requerido es obligatorio.','a-err');return;}
+  const certsTxt=document.getElementById('rq-certs')?.value||'';
+  const nuevo={
+    id:Math.max(0,...REQUERIMIENTOS.map(r=>r.id))+1,
+    clienteId:FORM_REQ.clienteId,cliente:FORM_REQ.clienteNombre,vid:0,
+    cargo,
+    turno:document.getElementById('rq-turno')?.value||'7x7',
+    faena:document.getElementById('rq-faena')?.value||'',
+    licencia:document.getElementById('rq-licencia')?.value||'No requiere',
+    expMinAnios:parseInt(document.getElementById('rq-exp')?.value)||0,
+    certs:certsTxt.split(',').map(s=>s.trim()).filter(Boolean),
+    disponibilidad:document.getElementById('rq-disp')?.value||'Inmediata',
+    tipoContrato:document.getElementById('rq-contrato')?.value||'Indefinido',
+    fechaLimite:document.getElementById('rq-fecha')?.value||'',
+    observaciones:document.getElementById('rq-obs')?.value||'',
+    estado:'Abierto',
+  };
+  REQUERIMIENTOS.push(nuevo);
+  closeModal();
+  REQUERIMIENTO_ACTIVO=nuevo.id;
+  showAlerta(`Requerimiento "${cargo}" creado. Mostrando sugerencias automáticas.`,'a-ok');
+}
+function asociarCandidatoARequerimiento(reqId,candId){
+  const req=REQUERIMIENTOS.find(r=>r.id===reqId);
+  const cand=CANDIDATOS.find(c=>c.id===candId);
+  if(!req||!cand)return;
+  CANDIDATOS=CANDIDATOS.map(c=>c.id===candId?{...c,vid:req.vid||c.vid,cliente:req.cliente,cargo:req.cargo,estado:c.estado==='Histórico no contratado'||c.estado.startsWith('Descartado')?'Lista larga':c.estado}:c);
+  showAlerta(`${cand.nombre} fue asociado al requerimiento "${req.cargo}" de ${req.cliente}.`,'a-ok');
+}
+function togglePreseleccion(candId){
+  SUGERENCIAS_PRESELECCIONADAS=SUGERENCIAS_PRESELECCIONADAS.includes(candId)?SUGERENCIAS_PRESELECCIONADAS.filter(id=>id!==candId):[...SUGERENCIAS_PRESELECCIONADAS,candId];
+  render();
+}
+function descartarSugerencia(candId){
+  SUGERENCIAS_DESCARTADAS=[...SUGERENCIAS_DESCARTADAS,candId];
+  showAlerta('Sugerencia descartada de esta revisión.','a-warn');
+}
+function abrirMensajeSobreCandidato(nombreCandidato){
+  // Atajo: abre Mensajería con una conversación de tipo candidato si existe, o redirige a Nueva conversación.
+  const conv=CONVERSACIONES.find(c=>c.tipo==='candidato'&&c.titulo===nombreCandidato&&c.participantes.includes(SESSION?.user));
+  if(conv){MSG_CONV_ACTIVA=conv.id;navTo('mensajeria');}
+  else{showAlerta(`No hay conversación de candidato para ${nombreCandidato} aún. Usa "Nueva conversación" en Mensajería.`,'a-info');navTo('mensajeria');}
+}
+
+// ===== IMPORTACIÓN MASIVA DESDE EXCEL — lógica (mejora 7) =====
+function abrirImportarExcel(){
+  IMPORT_PASO=1;IMPORT_FILAS=[];IMPORT_NOMBRE_ARCHIVO='';IMPORT_RESUMEN=null;
+  IMPORT_ACTIVO=true;
+  render();
+}
+function cerrarImportarExcel(){
+  IMPORT_ACTIVO=false;
+  navTo('candidatos');
+}
+function irAPaso(n){ IMPORT_PASO=n; render(); }
+
+// Valida una fila ya parseada (objeto plano con las claves de IMPORT_COLUMNAS) contra las reglas de
+// la mejora 7: campos obligatorios, formato de correo, RUT duplicado dentro del mismo archivo, y
+// candidato ya existente en la base actual (mismo RUT o mismo correo).
+function validarFilaImport(data,rutsVistos){
+  const errores=[];
+  const nombre=(data['Nombre completo']||'').trim();
+  const rut=(data['RUT']||'').trim();
+  const correo=(data['Correo']||'').trim();
+  const cargo=(data['Cargo postulado']||'').trim();
+  const cliente=(data['Cliente asociado']||'').trim();
+  if(!nombre)errores.push('Nombre obligatorio');
+  if(!rut)errores.push('RUT obligatorio');
+  if(!correo)errores.push('Correo obligatorio');
+  else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo))errores.push('Correo inválido');
+  if(!cargo)errores.push('Cargo obligatorio');
+  if(!cliente)errores.push('Falta cliente asociado');
+  let duplicado=false;
+  if(rut){
+    const rutNorm=rut.toLowerCase().replace(/\./g,'');
+    if(rutsVistos.has(rutNorm)){errores.push('RUT duplicado en el archivo');}
+    rutsVistos.add(rutNorm);
+    const yaExiste=CANDIDATOS.some(c=>c.rut.toLowerCase().replace(/\./g,'')===rutNorm)||CANDIDATOS.some(c=>correo&&c.correo.toLowerCase()===correo.toLowerCase());
+    if(yaExiste)duplicado=true;
+  }
+  return {errores,duplicado};
+}
+
+// Lee el archivo seleccionado con SheetJS (XLSX.read), lo convierte a JSON usando la primera fila como
+// encabezado, y valida cada fila. Se ejecuta enteramente en el navegador, sin backend.
+function procesarArchivoExcel(inputEl){
+  const file=inputEl.files&&inputEl.files[0];
+  if(!file)return;
+  if(typeof XLSX==='undefined'){showAlerta('No se pudo cargar el motor de lectura de Excel (XLSX). Verifica tu conexión a internet.','a-err');return;}
+  const reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array'});
+      const wsname=wb.SheetNames[0];
+      const ws=wb.Sheets[wsname];
+      const json=XLSX.utils.sheet_to_json(ws,{defval:''});
+      if(json.length===0){showAlerta('El archivo no contiene filas de datos.','a-err');return;}
+      const rutsVistos=new Set();
+      IMPORT_FILAS=json.map(row=>{
+        // Normaliza claves por si el Excel trae espacios extra o variantes de mayúsculas en el encabezado.
+        const data={};
+        IMPORT_COLUMNAS.forEach(col=>{
+          const key=Object.keys(row).find(k=>k.trim().toLowerCase()===col.toLowerCase());
+          data[col]=key?String(row[key]).trim():'';
+        });
+        const {errores,duplicado}=validarFilaImport(data,rutsVistos);
+        return {data,errores,duplicado};
+      });
+      IMPORT_NOMBRE_ARCHIVO=file.name;
+      render();
+    }catch(err){
+      showAlerta('No se pudo leer el archivo. Verifica que sea un Excel (.xlsx/.xls) o CSV válido.','a-err');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// Crea en CANDIDATOS solo las filas válidas (sin errores y no duplicadas) y muestra el resumen final.
+function confirmarImportacion(){
+  const validas=IMPORT_FILAS.filter(f=>f.errores.length===0&&!f.duplicado);
+  let maxId=Math.max(0,...CANDIDATOS.map(c=>c.id));
+  validas.forEach(f=>{
+    maxId++;
+    const d=f.data;
+    const reqMatch=REQUERIMIENTOS.find(r=>r.cliente.toLowerCase()===d['Cliente asociado'].toLowerCase()&&r.cargo.toLowerCase()===d['Cargo postulado'].toLowerCase());
+    CANDIDATOS.push({
+      id:maxId,nombre:d['Nombre completo'],rut:d['RUT'],correo:d['Correo'],tel:d['Teléfono']||'',
+      cargo:d['Cargo postulado'],
+      vid:reqMatch?.vid||0,cliente:d['Cliente asociado'],
+      estado:d['Estado inicial']||'Lista larga',
+      exp:d['Experiencia']||'Sin especificar',certs:d['Certificaciones']||'—',
+      disp:d['Disponibilidad']||'A convenir',faena:d['Faena']||'',
+      ep:'Pendiente',epc:'Pendiente',ed:'Pendiente',res:'Pendiente',resultado:'Pendiente',
+      docs:0,
+    });
+  });
+  IMPORT_RESUMEN={
+    leidos:IMPORT_FILAS.length,
+    importados:validas.length,
+    errores:IMPORT_FILAS.filter(f=>f.errores.length>0).length,
+    duplicados:IMPORT_FILAS.filter(f=>f.duplicado).length,
+  };
+  IMPORT_PASO=3;
+  render();
+}
+
+// Genera y descarga la plantilla Excel oficial con las columnas exactas que el importador espera.
+function descargarPlantillaExcel(){
+  if(typeof XLSX==='undefined'){showAlerta('No se pudo generar la plantilla. Verifica tu conexión a internet.','a-err');return;}
+  const ejemplo={};
+  IMPORT_COLUMNAS.forEach(c=>ejemplo[c]='');
+  const ws=XLSX.utils.json_to_sheet([ejemplo],{header:IMPORT_COLUMNAS});
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Candidatos');
+  XLSX.writeFile(wb,'Plantilla_Importacion_Candidatos_5S.xlsx');
+}
+
+// Carpeta digital → Descargar ZIP con todos los documentos (mejora Bloque 3 ajustes)
+// Como este es un prototipo sin backend, los documentos se generan como archivos de texto
+// descriptivos dentro del ZIP. En producción real se sustituirían por los PDFs reales del servidor.
+async function descargarCarpetaZIP(nombreCandidato){
+  if(typeof JSZip==='undefined'){
+    showAlerta('No se pudo cargar el motor de compresión ZIP. Verifica tu conexión a internet.','a-err');
+    return;
+  }
+  const cand=CANDIDATOS.find(c=>c.nombre===nombreCandidato);
+  if(!cand){showAlerta('Candidato no encontrado.','a-err');return;}
+  const docs=['Currículum Vitae','Certificado de Título','Evaluación Psicolaboral','Examen Preocupacional','Validación Documental','Carta de Oferta','Contrato de Trabajo','Documentos de Ingreso','Registro de Inducción'];
+  const zip=new JSZip();
+  const carpeta=zip.folder(`Carpeta_${cand.nombre.replace(/\s+/g,'_')}`);
+  // En el prototipo, cada documento es un archivo .txt con metadatos del proceso.
+  // En producción real, aquí se harían fetch() a las URLs reales de los archivos en el servidor.
+  const fecha=new Date().toLocaleDateString('es-CL');
+  const header=`5S Consultores — Carpeta Digital\n================================\nCandidato: ${cand.nombre}\nRUT: ${cand.rut}\nCargo: ${cand.cargo}\nCliente: ${cand.cliente}\nEstado: ${cand.estado}\nFecha de exportación: ${fecha}\n\n`;
+  docs.forEach((doc,i)=>{
+    const contenido=header+`Documento: ${doc}\nFecha de carga: ${new Date(Date.now()-i*86400000*2).toLocaleDateString('es-CL')}\nEstado: Disponible\n\n[Documento generado por el Sistema SIGRS 5S Consultores — prototipo]`;
+    carpeta.file(`${(i+1).toString().padStart(2,'0')}_${doc.replace(/\s+/g,'_')}.txt`,contenido);
+  });
+  // Agrega un índice de la carpeta
+  const indice=header+`ÍNDICE DE DOCUMENTOS\n--------------------\n`+docs.map((d,i)=>`${i+1}. ${d}`).join('\n');
+  carpeta.file('00_INDICE.txt',indice);
+  try{
+    const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;a.download=`Carpeta_Digital_${cand.nombre.replace(/\s+/g,'_')}_5S.zip`;
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},1000);
+    showAlerta(`Carpeta de ${cand.nombre} descargada correctamente (${docs.length+1} archivos).`,'a-ok');
+  }catch(e){
+    showAlerta('No se pudo generar el ZIP. Intenta de nuevo.','a-err');
+  }
+}
+
+// ===== NUEVO CLIENTE — acciones =====
+function sincronizarFormCliente(){
+  FORM_CLIENTE.nombre=document.getElementById('cl-nombre')?.value||FORM_CLIENTE.nombre;
+  FORM_CLIENTE.rut=document.getElementById('cl-rut')?.value||FORM_CLIENTE.rut;
+  FORM_CLIENTE.industria=document.getElementById('cl-industria')?.value||FORM_CLIENTE.industria;
+  FORM_CLIENTE.giro=document.getElementById('cl-giro')?.value||FORM_CLIENTE.giro;
+  FORM_CLIENTE.contactoNombre=document.getElementById('cl-cnombre')?.value||FORM_CLIENTE.contactoNombre;
+  FORM_CLIENTE.contactoCargo=document.getElementById('cl-ccargo')?.value||FORM_CLIENTE.contactoCargo;
+  FORM_CLIENTE.contactoEmail=document.getElementById('cl-cemail')?.value||FORM_CLIENTE.contactoEmail;
+  FORM_CLIENTE.contactoTel=document.getElementById('cl-ctel')?.value||FORM_CLIENTE.contactoTel;
+  FORM_CLIENTE.region=document.getElementById('cl-region')?.value||FORM_CLIENTE.region;
+  FORM_CLIENTE.ciudad=document.getElementById('cl-ciudad')?.value||FORM_CLIENTE.ciudad;
+  FORM_CLIENTE.direccion=document.getElementById('cl-dir')?.value||FORM_CLIENTE.direccion;
+  FORM_CLIENTE.facturacionEmail=document.getElementById('cl-femail')?.value||FORM_CLIENTE.facturacionEmail;
+  FORM_CLIENTE.observaciones=document.getElementById('cl-obs')?.value||FORM_CLIENTE.observaciones;
+}
+function sincronizarFormVacInicial(){
+  FORM_CLI_VAC_NUEVA.cargo=document.getElementById('cvi-cargo')?.value||'';
+  FORM_CLI_VAC_NUEVA.faena=document.getElementById('cvi-faena')?.value||'';
+  FORM_CLI_VAC_NUEVA.turno=document.getElementById('cvi-turno')?.value||'7x7';
+  FORM_CLI_VAC_NUEVA.cantidad=parseInt(document.getElementById('cvi-cant')?.value)||1;
+  FORM_CLI_VAC_NUEVA.prioridad=document.getElementById('cvi-prio')?.value||'Normal';
+  FORM_CLI_VAC_NUEVA.obs=document.getElementById('cvi-obs')?.value||'';
+}
+function abrirNuevoCliente(){
+  FORM_CLIENTE={nombre:'',rut:'',industria:'Minería',giro:'',contactoNombre:'',contactoCargo:'',
+    contactoEmail:'',contactoTel:'',region:'Antofagasta',ciudad:'',direccion:'',
+    facturacionEmail:'',observaciones:'',vacantesIniciales:[]};
+  FORM_CLI_VAC_NUEVA={cargo:'',faena:'',turno:'7x7',cantidad:1,prioridad:'Normal',obs:''};
+  openModal('nuevo-cliente');
+}
+function agregarVacanteInicial(){
+  sincronizarFormCliente();
+  sincronizarFormVacInicial();
+  if(!FORM_CLI_VAC_NUEVA.cargo){showAlerta('Indica el cargo de la vacante antes de agregarla.','a-err');return;}
+  FORM_CLIENTE.vacantesIniciales=[...FORM_CLIENTE.vacantesIniciales,{...FORM_CLI_VAC_NUEVA}];
+  FORM_CLI_VAC_NUEVA={cargo:'',faena:'',turno:'7x7',cantidad:1,prioridad:'Normal',obs:''};
+  render(); // re-renderiza el modal mostrando la fila recién agregada
+}
+function eliminarVacanteInicial(idx){
+  sincronizarFormCliente();
+  FORM_CLIENTE.vacantesIniciales=FORM_CLIENTE.vacantesIniciales.filter((_,i)=>i!==idx);
+  render();
+}
+function guardarCliente(){
+  sincronizarFormCliente();
+  if(!FORM_CLIENTE.nombre){showAlerta('El nombre de la empresa es obligatorio.','a-err');return;}
+  if(!FORM_CLIENTE.contactoNombre){showAlerta('El nombre del contacto es obligatorio.','a-err');return;}
+  if(!FORM_CLIENTE.contactoEmail||!FORM_CLIENTE.contactoEmail.includes('@')){showAlerta('Ingresa un correo de contacto válido.','a-err');return;}
+  const nuevoId=Math.max(0,...CLIENTES.map(c=>c.id))+1;
+  const nuevoCliente={
+    id:nuevoId,
+    nombre:FORM_CLIENTE.nombre,
+    contacto:FORM_CLIENTE.contactoNombre,
+    email:FORM_CLIENTE.contactoEmail,
+    tel:FORM_CLIENTE.contactoTel,
+    rut:FORM_CLIENTE.rut,
+    industria:FORM_CLIENTE.industria,
+    giro:FORM_CLIENTE.giro,
+    region:FORM_CLIENTE.region,
+    ciudad:FORM_CLIENTE.ciudad,
+    activos:FORM_CLIENTE.vacantesIniciales.length,
+    vacantes:FORM_CLIENTE.vacantesIniciales.reduce((s,v)=>s+v.cantidad,0),
+    estado:'Activo',
+  };
+  CLIENTES.push(nuevoCliente);
+  // Si hay vacantes iniciales, las convierte en REQUERIMIENTOS asociados al nuevo cliente
+  FORM_CLIENTE.vacantesIniciales.forEach((v,i)=>{
+    REQUERIMIENTOS.push({
+      id:Math.max(0,...REQUERIMIENTOS.map(r=>r.id))+1+i,
+      clienteId:nuevoId,cliente:FORM_CLIENTE.nombre,vid:0,
+      cargo:v.cargo,turno:v.turno,faena:v.faena,licencia:'A confirmar',
+      expMinAnios:0,certs:[],disponibilidad:'A convenir',tipoContrato:'A definir',
+      fechaLimite:'',observaciones:v.obs,estado:'Abierto',
+    });
+  });
+  const nVac=FORM_CLIENTE.vacantesIniciales.length;
+  closeModal();
+  const msgCliente=`Cliente "${FORM_CLIENTE.nombre}" creado correctamente.`+(nVac>0?` ${nVac} vacante(s) inicial(es) generada(s) como requerimientos.`:'');
+  showAlerta(msgCliente,'a-ok');
+}
+
+
+
+
+function guardarEntrevista(){
+  const cand=document.getElementById('e-cand')?.value||'';
+  const fecha=document.getElementById('e-fecha')?.value||'';
+  if(!cand||!fecha){showAlerta('Candidato y fecha son obligatorios.','a-err');return;}
+  ENTREVISTAS.push({
+    id:ENTREVISTAS.length+1,
+    tipo:document.getElementById('e-tipo')?.value||'Panel',
+    candidato:cand,cargo:document.getElementById('e-cargo')?.value||'',
+    cliente:document.getElementById('e-cli')?.value||'',fecha,
+    hora:document.getElementById('e-hora')?.value||'09:00',
+    resp:document.getElementById('e-resp')?.value||'',estado:'Programada'
+  });
+  closeModal();
+  showAlerta('Entrevista agendada exitosamente.','a-ok');
+  VISTA='agenda';
+}
+function aprobarCand(id){
+  CANDIDATOS=CANDIDATOS.map(c=>c.id===id?{...c,estado:'Aprobado por cliente'}:c);
+  showAlerta('Candidato aprobado por el cliente.','a-ok');
+}
+function descartarCand(id){
+  const c=CANDIDATOS.find(x=>x.id===id);
+  CANDIDATOS=CANDIDATOS.map(x=>x.id===id?{...x,estado:'No apto',resultado:'No Apto',res:'No Apto'}:x);
+  showAlerta(`Candidato descartado. Carta de agradecimiento enviada automáticamente a ${c?.correo||'candidato'}.`,'a-warn');
+}
+function avanzarFicha(id){
+  const etapas=['Lista larga','Aprobado por cliente','Entrevista de panel','Evaluación psicolaboral','Examen preocupacional','Validación documental','Oferta emitida','Contratado'];
+  CANDIDATOS=CANDIDATOS.map(c=>{
+    if(c.id!==id)return c;
+    const idx=etapas.indexOf(c.estado);
+    const next=etapas[Math.min(idx+1,etapas.length-1)];
+    return{...c,estado:next};
+  });
+  FICHA_ACTIVA=CANDIDATOS.find(c=>c.id===id);
+  showAlerta('Etapa avanzada exitosamente.','a-ok');
+}
+function marcarNoApto(id){
+  CANDIDATOS=CANDIDATOS.map(c=>c.id===id?{...c,estado:'No apto',resultado:'No Apto',res:'No Apto'}:c);
+  FICHA_ACTIVA=CANDIDATOS.find(c=>c.id===id);
+  showAlerta('Candidato marcado como No Apto. Carta de agradecimiento enviada automáticamente.','a-warn');
+}
+function setEval(id,campo,valor){
+  CANDIDATOS=CANDIDATOS.map(c=>{
+    if(c.id!==id)return c;
+    const updated={...c,[campo]:valor};
+    if(valor==='No Apto'||valor==='Rechazada'){
+      updated.estado='No apto';updated.resultado='No Apto';updated.res='No Apto';
+      setTimeout(()=>showAlerta(`Candidato descartado por resultado en evaluación. Carta enviada automáticamente.`,'a-err'),100);
+    }
+    if(updated.ep==='Apto'&&updated.epc==='Apto'&&updated.ed==='Aprobada'){updated.resultado='Apto';updated.res='Apto';}
+    return updated;
+  });
+  render();
+}
+function cambiarEstEnt(id,estado){
+  ENTREVISTAS=ENTREVISTAS.map(e=>e.id===id?{...e,estado}:e);
+  render();
+}
+
+// INIT
+render();
+</script>
+</body>
+</html>
